@@ -6,3 +6,5 @@ docs/Saad_Merna-customer_segmentation.html
 .devcontainer/
 projects/charitable-giving/data/*.dta
 projects/irhythm-intro/
+
+.DS_Store

@@ -818,7 +818,7 @@ Trials with 0 false positives: 31 out of 1000</code></pre>
 <p>The Bonferroni correction is the oldest and simplest fix. Instead of testing each hypothesis at <span class="math inline">\(\alpha = 0.05\)</span>, you test at <span class="math inline">\(\alpha / m\)</span>, where <span class="math inline">\(m\)</span> is the number of tests. With 100 tests, the new threshold becomes <span class="math inline">\(0.05 / 100 = 0.0005\)</span>.</p>
 <p>The intuition is elegant. You have a total error budget of 5%. You spread it equally across all <span class="math inline">\(m\)</span> tests. Each test gets only <span class="math inline">\(\alpha / m\)</span> of the budget. By the union bound, the probability that any test exceeds its share is at most <span class="math inline">\(m \cdot (\alpha / m) = \alpha\)</span>. The FWER stays controlled.</p>
 <p>The cost is power. When you make the threshold 100 times stricter, subtle real effects cannot clear the bar. In the theater above, we saw 20 true effects but Bonferroni only caught 3. That is the price of certainty: you protect against every false alarm, but you also silence most of the truth.</p>
-<div id="4bb84cf3" class="cell" data-execution_count="4">
+<div id="874f3aa6" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the Bonferroni simulation</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">42</span>)</span>

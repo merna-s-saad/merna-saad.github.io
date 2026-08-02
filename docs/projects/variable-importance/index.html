@@ -584,7 +584,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <p>We load the survey, name the nine perception columns, and define two small helpers we will lean on throughout: a <code>norm100</code> that rescales any set of scores so the column sums to 100 percent, and an <code>r2</code> that fits an ordinary least squares model on a chosen set of perception columns and returns its R squared. Almost every method below is a different recipe built from these same two ingredients.</p>
-<div id="6393c6a2" class="cell" data-execution_count="1">
+<div id="c9abc86d" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -673,7 +673,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="pearson-correlations" class="level2">
 <h2 class="anchored" data-anchor-id="pearson-correlations">1. Pearson correlations</h2>
 <p>The simplest lens. We measure how tightly each perception moves with satisfaction on its own, one variable at a time, and take the absolute value so a strong negative counts as much as a strong positive. Its blind spot is that it ignores the other eight perceptions entirely: if two statements say nearly the same thing, both get full credit and the picture looks more spread out than it really is.</p>
-<div id="052d2d51" class="cell" data-execution_count="2">
+<div id="b6be6285" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pearson <span class="op">=</span> np.array([<span class="bu">abs</span>(np.corrcoef(X[c], y)[<span class="dv">0</span>, <span class="dv">1</span>]) <span class="cf">for</span> c <span class="kw">in</span> perceptions])</span>
@@ -693,7 +693,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="standardized-regression-coefficients" class="level2">
 <h2 class="anchored" data-anchor-id="standardized-regression-coefficients">2. Standardized regression coefficients</h2>
 <p>Here we put every variable on the same footing by z-scoring satisfaction and all nine perceptions, then fit one regression of standardized satisfaction on all nine standardized perceptions at once. The absolute slopes, normalized, tell us each perception’s unique pull once the others are held constant. The blind spot is the mirror image of correlation: when perceptions are correlated, the model splits the shared credit somewhat arbitrarily, so a genuinely important driver can be handed a small coefficient.</p>
-<div id="cde210f3" class="cell" data-execution_count="3">
+<div id="3cd9f469" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Xz <span class="op">=</span> (X <span class="op">-</span> X.mean()) <span class="op">/</span> X.std(ddof<span class="op">=</span><span class="dv">0</span>)</span>
@@ -716,7 +716,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="usefulness-drop-one" class="level2">
 <h2 class="anchored" data-anchor-id="usefulness-drop-one">3. Usefulness (drop one)</h2>
 <p>This asks a concrete question: how much worse does the full model predict satisfaction if we remove this one perception? We fit the full nine-variable model, record its R squared, then drop each perception in turn and measure the fall in R squared. The blind spot is that it only credits a variable for what is uniquely its own; anything it shares with a correlated neighbor is invisible here, so the drops can look tiny even for important drivers.</p>
-<div id="ef99e8f0" class="cell" data-execution_count="4">
+<div id="fb9e3385" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>full_r2 <span class="op">=</span> r2(<span class="bu">range</span>(p))</span>
@@ -742,7 +742,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="shapley-values-lmg" class="level2">
 <h2 class="anchored" data-anchor-id="shapley-values-lmg">4. Shapley values (LMG)</h2>
 <p>The Shapley or LMG approach fixes the credit-sharing problem head on. For each perception it computes the marginal bump in R squared it adds, averaged over every possible subset of the other eight, weighted so that subset sizes count equally. Because we evaluate all 2 to the 9 subsets, this is exact rather than sampled, and it is the fairest division of explained variance we have. Its only real cost is compute, which here is trivial. We implement it from scratch with <code>itertools.combinations</code> and our <code>r2</code> helper.</p>
-<div id="4845482e" class="cell" data-execution_count="5">
+<div id="ac6f93bf" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cache R squared for every subset we touch so we never refit the same model twice.</span></span>
@@ -781,7 +781,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="johnsons-relative-weights-epsilon" class="level2">
 <h2 class="anchored" data-anchor-id="johnsons-relative-weights-epsilon">5. Johnson’s relative weights (epsilon)</h2>
 <p>Johnson’s 2000 method is a clever shortcut to nearly the same answer as Shapley, at a fraction of the cost. It builds a set of orthogonal variables that stand in for the correlated perceptions, regresses satisfaction on those, then hands each original perception a share of the explained variance based on how strongly it loads onto each orthogonal stand-in. Its blind spot is subtle: it approximates rather than evaluates every subset, so it can drift a touch from the exact Shapley split, though in practice the two agree closely.</p>
-<div id="a3157c95" class="cell" data-execution_count="6">
+<div id="a334376b" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>U, S, Vt <span class="op">=</span> np.linalg.svd(Xz.values, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
@@ -806,7 +806,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="random-forest-gini-importance" class="level2">
 <h2 class="anchored" data-anchor-id="random-forest-gini-importance">6. Random forest Gini importance</h2>
 <p>Finally a non-linear lens. A random forest grows five hundred trees on the raw perceptions and, for each, records how much each perception reduces impurity when it is used to split, the mean decrease in impurity. This captures interactions and non-linearities the regressions cannot. Note that this column is sensitive to tree depth and will not match the slide’s flat values near eleven percent, which used a different importance variant; treat it as a directional cross-check rather than a precise match.</p>
-<div id="ea7c3070" class="cell" data-execution_count="7">
+<div id="5249d170" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rf <span class="op">=</span> RandomForestRegressor(n_estimators<span class="op">=</span><span class="dv">500</span>, random_state<span class="op">=</span><span class="dv">42</span>).fit(X, y)</span>
@@ -826,7 +826,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 <section id="the-combined-key-drivers-table" class="level2">
 <h2 class="anchored" data-anchor-id="the-combined-key-drivers-table">The combined key drivers table</h2>
 <p>Six very different questions, one table. Each column is normalized to sum to 100 percent and shown to one decimal place, with perceptions in the slide’s order. The three consistent top drivers, trust, service, and makes a difference in my life, are highlighted: they lead under nearly every method.</p>
-<div id="2238f20e" class="cell" data-execution_count="8">
+<div id="7f4334db" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML</span>
@@ -999,7 +999,7 @@ else { document.addEventListener('gsap-ready-kd', initTheaterKD); }
 </div>
 </div>
 <p>The same numbers read even faster as a heatmap. Each column is shaded from cream (low) to navy (high) on its own scale, so the darkest cell in every column is that method’s top driver. Trust, service, and impact form the dark band that holds across all six.</p>
-<div id="c52bdd80" class="cell" data-execution_count="9">
+<div id="a238cdb5" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>methods_short <span class="op">=</span> [<span class="st">"Pearson"</span>, <span class="st">"Std coef"</span>, <span class="st">"Usefulness"</span>, <span class="st">"Shapley"</span>, <span class="st">"Johnson"</span>, <span class="st">"Random forest"</span>]</span>
