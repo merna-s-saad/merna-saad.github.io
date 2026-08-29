@@ -1674,7 +1674,7 @@ A checklist that survives most clustering projects.
 - Monti, S. et al. (2003). "Consensus Clustering: A Resampling-Based Method for Class Discovery and Visualization of Gene Expression Microarray Data." The original paper on the bootstrap-stability approach used above.
 - Hennig, C. (2015). "What are the true clusters?" *Pattern Recognition Letters*, 64. The most honest paper on this question. Worth reading twice.
 
-The code that generated these charts lives in the notebooks folder of the [portfolio repo](https://github.com/rsm-msaad/merna-saad.github.io/tree/main/notebooks).
+The code that generated these charts lives in the notebooks folder of the [portfolio repo](https://github.com/merna-saad/merna-saad.github.io/tree/main/notebooks).
 
 <a href="#cl-skip-top" class="cl-blog-back">&uarr; Back to top</a>
 

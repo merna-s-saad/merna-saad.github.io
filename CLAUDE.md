@@ -4,7 +4,7 @@ This file contains standing conventions for the merna.org portfolio site. Read i
 
 ## About this project
 
-Portfolio site for Merna Saad, MSBA at UCSD Rady (2026). Built with Quarto, deployed to GitHub Pages via the rsm-msaad/merna-saad.github.io repo. Custom domain on Porkbun. Aesthetic is editorial and warm, not corporate tech.
+Portfolio site for Merna Saad, MSBA at UCSD Rady (2026). Built with Quarto, deployed to GitHub Pages via the merna-saad/merna-saad.github.io repo. Custom domain on Porkbun. Aesthetic is editorial and warm, not corporate tech.
 
 ## NON-NEGOTIABLE RULES
 
