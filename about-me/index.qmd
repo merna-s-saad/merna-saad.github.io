@@ -16,7 +16,7 @@ about:
       href: https://www.linkedin.com/in/merna-s-saad
     - icon: github
       text: Github
-      href: https://github.com/merna-saad
+      href: https://github.com/merna-s-saad
     - icon: chat-dots
       text: Message Me
       href: https://www.linkedin.com/messaging/compose/?to=merna-s-saad

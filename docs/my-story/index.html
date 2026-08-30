@@ -2,13 +2,16 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.13">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>My Story – Merna Saad</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -32,15 +35,14 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-3857c22e486953263cef44b5ce82424e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ecc38b9e2d8e91cac3c6c30daeb2b688.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c3f5efc488c3d57473581b109e0bd074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -86,6 +88,12 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../assets/my-story.css?v=2">
+<meta property="og:title" content="My Story">
+<meta property="og:image" content="https://merna.org/my-story/assets/og-image.png">
+<meta property="og:site_name" content="Merna Saad">
+<meta name="twitter:title" content="My Story">
+<meta name="twitter:image" content="https://merna.org/my-story/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-fixed my-story-page quarto-light">
@@ -486,7 +494,7 @@ else { document.addEventListener('gsap-ready', initAboutTheater); }
   <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
     <a href="mailto:msaad@ucsd.edu" class="about-link-btn about-link-filled" style="font-size:0.8rem;padding:6px 18px;">Email</a>
     <a href="https://www.linkedin.com/in/merna-s-saad" class="about-link-btn" style="font-size:0.8rem;padding:6px 18px;">LinkedIn</a>
-    <a href="https://github.com/merna-saad" class="about-link-btn" style="font-size:0.8rem;padding:6px 18px;">GitHub</a>
+    <a href="https://github.com/merna-s-saad" class="about-link-btn" style="font-size:0.8rem;padding:6px 18px;">GitHub</a>
   </div>
 </div>
 
@@ -566,7 +574,7 @@ else { document.addEventListener('gsap-ready', initAboutTheater); }
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/merna\.org");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

@@ -367,7 +367,7 @@ else { document.addEventListener('gsap-ready', initAboutTheater); }
   <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
     <a href="mailto:msaad@ucsd.edu" class="about-link-btn about-link-filled" style="font-size:0.8rem;padding:6px 18px;">Email</a>
     <a href="https://www.linkedin.com/in/merna-s-saad" class="about-link-btn" style="font-size:0.8rem;padding:6px 18px;">LinkedIn</a>
-    <a href="https://github.com/merna-saad" class="about-link-btn" style="font-size:0.8rem;padding:6px 18px;">GitHub</a>
+    <a href="https://github.com/merna-s-saad" class="about-link-btn" style="font-size:0.8rem;padding:6px 18px;">GitHub</a>
   </div>
 </div>
 ```
