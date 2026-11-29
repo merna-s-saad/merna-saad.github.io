@@ -553,7 +553,7 @@ html-math-method: mathjax
       <button class="ol-ctrl-btn" id="ol-prev" disabled aria-label="Previous slide">
         <svg class="ol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
-      <span class="ol-counter" id="ol-counter">1 / 25</span>
+      <span class="ol-counter" id="ol-counter">1 / 30</span>
       <button class="ol-ctrl-btn" id="ol-next" aria-label="Next slide">
         <svg class="ol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
@@ -669,55 +669,70 @@ function initOlistTheater() {
   var soundBtn = document.getElementById('ol-sound');
 
   var panels = [
-    { webp: 'olist-beat-01-arrives-friday.webp', mp4: 'olist-beat-01-arrives-friday.mp4', section: 'Cover',
+    { webp: 'olist-beat-00a-hook.webp', mp4: 'olist-beat-00a-hook.mp4', section: 'Cover',
+      alt: "A wall of delivery promises across Brazil, one in twelve of them breaking.",
+      note: "Every day, thousands of small Brazilian shops promise their buyers a date. About one in twelve of those promises breaks. This is the story of one of them." },
+{ webp: 'olist-beat-01-arrives-friday.webp', mp4: 'olist-beat-01-arrives-friday.mp4', section: 'Cover',
       note: "Hi everyone. Every order on Olist comes with a date. This is a story about that date, and about what happens when it slips." },
-    { webp: 'olist-beat-02-the-olist-office.webp', mp4: 'olist-beat-02-the-olist-office.mp4', section: 'Once upon a time',
-      note: "Once upon a time, in São Paulo, there was Olist: a marketplace that connects thousands of small Brazilian shops to buyers all over the country. And this is Rafael. He builds the dashboards everyone relies on." },
-    { webp: 'olist-beat-03-the-promise-machine.webp', mp4: 'olist-beat-03-the-promise-machine.mp4', section: 'Once upon a time',
+    { webp: 'olist-beat-00b-what-is-olist.webp', mp4: 'olist-beat-00b-what-is-olist.mp4', section: 'Once upon a time',
+      alt: "Many small Brazilian shops feeding into one online storefront, which hands the buyer a delivery date.",
+      note: "Olist lets thousands of small Brazilian shops sell in one big online store. Olist handles the order and gives every buyer a delivery date. That date is the promise." },
+{ webp: 'olist-beat-02-the-olist-office.webp', mp4: 'olist-beat-02-the-olist-office.mp4', section: 'Once upon a time',
+      note: "This is Rafael. He builds the dashboards at Olist, so when anyone asks how we're doing, they ask him." },
+{ webp: 'olist-beat-03-the-promise-machine.webp', mp4: 'olist-beat-03-the-promise-machine.mp4', section: 'Once upon a time',
       note: "Every order comes with a promise: a date. When the date holds, everyone's happy. Rafael's job is to show leadership how well those promises are kept." },
-    { webp: 'olist-beat-04-rafael-s-nights.webp', mp4: 'olist-beat-04-rafael-s-nights.mp4', section: 'Every day',
+    { webp: 'olist-beat-03b-monday-question.webp', mp4: 'olist-beat-03b-monday-question.mp4', section: 'Once upon a time',
+      alt: "Beatriz, the CEO, asking Rafael the same Monday question about keeping promises.",
+      note: "And every Monday, the CEO, Beatriz, asks Rafael the same question: are we keeping our promises?" },
+{ webp: 'olist-beat-04-rafael-s-nights.webp', mp4: 'olist-beat-04-rafael-s-nights.mp4', section: 'Every day',
       note: "Every day, the same routine. Thirteen raw files: orders, reviews, sellers, payments. Every night Rafael stitches them together by hand, and every night dinner at home happens without him." },
-    { webp: 'olist-beat-05-meet-ana.webp', mp4: 'olist-beat-05-meet-ana.mp4', section: 'Every day',
+    { webp: 'olist-beat-04b-empty-chair.webp', mp4: 'olist-beat-04b-empty-chair.mp4', section: 'Every day',
+      alt: "Rafael's daughter Lucia eating dinner at home beside his empty chair.",
+      note: "And every night, at home, his daughter Lucia eats dinner next to an empty chair." },
+{ webp: 'olist-beat-05-meet-ana.webp', mp4: 'olist-beat-05-meet-ana.mp4', section: 'Every day',
       note: "Meanwhile in Rio, Ana orders a lamp for her mom's birthday on Saturday. The site promises Friday. Perfect." },
-    { webp: 'olist-beat-06-friday.webp', mp4: 'olist-beat-06-friday.mp4', section: 'Until one day',
+{ webp: 'olist-beat-06-friday.webp', mp4: 'olist-beat-06-friday.mp4', section: 'Until one day',
       note: "Until one day, Friday came, and the parcel didn't." },
-    { webp: 'olist-beat-07-one-star.webp', mp4: 'olist-beat-07-one-star.mp4', section: 'Until one day',
+{ webp: 'olist-beat-07-one-star.webp', mp4: 'olist-beat-07-one-star.mp4', section: 'Until one day',
       note: "The party happens without the gift. Ana leaves one star before the parcel even shows up. She's not alone: 70% of late parcels are reviewed before they arrive, at an average of 1.65 stars." },
-    { webp: 'olist-beat-08-the-storm-of-stars.webp', mp4: 'olist-beat-08-the-storm-of-stars.mp4', section: 'Until one day',
+{ webp: 'olist-beat-08-the-storm-of-stars.webp', mp4: 'olist-beat-08-the-storm-of-stars.mp4', section: 'Until one day',
       note: "Ana's review is one of thousands. Broken promises are only 8.6% of orders, but they draw 36.7% of all the one and two star reviews. And that lands on the CEO's desk." },
-    { webp: 'olist-beat-09-which-one-is-true.webp', mp4: 'olist-beat-09-which-one-is-true.mp4', section: 'Until one day',
+{ webp: 'olist-beat-09-which-one-is-true.webp', mp4: 'olist-beat-09-which-one-is-true.mp4', section: 'Until one day',
       note: "Then the meeting. Two teams bring two different late rates, built from the same messy files. Beatriz asks the simplest question: which one is true? And Rafael doesn't know." },
-    { webp: 'olist-beat-10-rock-bottom.webp', mp4: 'olist-beat-10-rock-bottom.mp4', section: 'Until one day',
+{ webp: 'olist-beat-10-rock-bottom.webp', mp4: 'olist-beat-10-rock-bottom.mp4', section: 'Until one day',
       note: "That night Rafael realizes the problem isn't the charts. It's that nobody can trust the data underneath them, including him." },
-    { webp: 'olist-beat-11-start-digging.webp', mp4: 'olist-beat-11-start-digging.mp4', section: 'Because of that',
+{ webp: 'olist-beat-11-start-digging.webp', mp4: 'olist-beat-11-start-digging.mp4', section: 'Because of that',
       note: "Because of that, he stops patching spreadsheets and goes to the source. He builds a pipeline in Databricks, in three layers: Bronze, Silver and Gold." },
-    { webp: 'olist-beat-12-bronze-the-mine.webp', mp4: 'olist-beat-12-bronze-the-mine.mp4', section: 'Because of that',
+{ webp: 'olist-beat-12-bronze-the-mine.webp', mp4: 'olist-beat-12-bronze-the-mine.mp4', section: 'Because of that',
       note: "Bronze is the mine. All 13 files go in exactly as delivered, every column as text, checked against the original sources. Nothing is changed and nothing is thrown away." },
-    { webp: 'olist-beat-13-silver-the-river.webp', mp4: 'olist-beat-13-silver-the-river.mp4', section: 'Because of that',
+{ webp: 'olist-beat-13-silver-the-river.webp', mp4: 'olist-beat-13-silver-the-river.mp4', section: 'Because of that',
       note: "Silver is the river. 31 cleaning rules pan out the mud, and rows we can't trust go into a quarantine cart. And there were traps: promise dates with no time of day, a join that turns 99 thousand rows into 15 million, orders with two reviews, and deliveries that stop being recorded after August 2018." },
-    { webp: 'olist-beat-14-gold-the-forge.webp', mp4: 'olist-beat-14-gold-the-forge.mp4', section: 'Because of that',
+{ webp: 'olist-beat-14-gold-the-forge.webp', mp4: 'olist-beat-14-gold-the-forge.mp4', section: 'Because of that',
       note: "Gold is the forge. The clean data becomes a star schema: one fact table per order and per item, with dimensions around it. Every weekly build runs 24 checks. If even one fails, nothing gets published." },
-    { webp: 'olist-beat-14b-the-journey.webp', mp4: 'olist-beat-14b-the-journey.mp4', section: 'Because of that',
+{ webp: 'olist-beat-14b-the-journey.webp', mp4: 'olist-beat-14b-the-journey.mp4', section: 'Because of that',
       note: "Here's the whole journey in one picture. Bronze keeps the raw data exactly as delivered. Silver cleans it and sets aside what we can't trust. Gold makes it ready to answer questions. Every dashboard and every Genie answer starts from Gold." },
-    { webp: 'olist-beat-14c-the-real-pipeline.webp', mp4: 'olist-beat-14c-the-real-pipeline.mp4', section: 'Because of that',
+{ webp: 'olist-beat-14c-the-real-pipeline.webp', mp4: 'olist-beat-14c-the-real-pipeline.mp4', section: 'Because of that',
       note: "And here's what it really looks like in Databricks. Thirteen raw files land in Bronze. Silver applies 31 cleaning rules and quarantines what we can't trust. Gold is the star schema, checked by 24 tests on every weekly build. The dashboards and Genie read only from Gold." },
-    { webp: 'olist-beat-14d-our-pipeline-in-10-steps.webp', section: 'Because of that',
+{ webp: 'olist-beat-14d-our-pipeline-in-10-steps.webp', section: 'Because of that',
       note: "Here's the whole pipeline in ten steps. We ingest 13 files and keep them as Bronze tables. We profile every problem, apply 31 cleaning rules, and quarantine what we can't trust. Gold is the star schema, gated by 24 checks. Then come the dashboards and Genie, and every Monday a job rebuilds everything and an alert watches São Paulo to Rio." },
-    { webp: 'olist-beat-15-the-easy-fix-that-isn-t.webp', mp4: 'olist-beat-15-the-easy-fix-that-isn-t.mp4', section: 'Because of that',
+    { webp: 'olist-beat-14e-one-number.webp', mp4: 'olist-beat-14e-one-number.mp4', section: 'Because of that',
+      alt: "One agreed number on screen: 8.6 percent of promises broken, 4.29 stars kept against 2.18 broken.",
+      note: "For the first time, one number everyone agrees on: 8.6 percent of orders break their promise. Kept promises average 4.29 stars, broken ones 2.18. Broken promises draw 36.7 percent of all one and two star reviews." },
+{ webp: 'olist-beat-15-the-easy-fix-that-isn-t.webp', mp4: 'olist-beat-15-the-easy-fix-that-isn-t.mp4', section: 'Because of that',
       note: "His first idea: just promise three days later. It only takes the broken rate from 8.6 to 6.6 percent. The real problem was somewhere specific." },
-    { webp: 'olist-beat-16-the-map-lights-up.webp', mp4: 'olist-beat-16-the-map-lights-up.mp4', section: 'Because of that',
+{ webp: 'olist-beat-16-the-map-lights-up.webp', mp4: 'olist-beat-16-the-map-lights-up.mp4', section: 'Because of that',
       note: "With data he could trust, the answer jumped out. São Paulo to Rio breaks 17.1% of its promises: 678 more than the national rate predicts, more than the next nine routes combined." },
-    { webp: 'olist-beat-17-why-rio.webp', mp4: 'olist-beat-17-why-rio.mp4', section: 'Because of that',
+{ webp: 'olist-beat-17-why-rio.webp', mp4: 'olist-beat-17-why-rio.mp4', section: 'Because of that',
       note: "Why Rio? Rio has very few local sellers per resident, so 91.5% of its orders come from another state, mostly São Paulo. A parcel from São Paulo takes about 13 days. From a Rio seller, about 5." },
-    { webp: 'olist-beat-18-one-truth.webp', mp4: 'olist-beat-18-one-truth.mp4', section: 'Until finally',
+{ webp: 'olist-beat-18-one-truth.webp', mp4: 'olist-beat-18-one-truth.mp4', section: 'Until finally',
       note: "Until finally, the same boardroom, but this time there's one number. The dashboards show it, and Beatriz doesn't even need Rafael: she asks Genie in plain English and gets the answer, with the SQL behind it." },
-    { webp: 'olist-beat-19-three-fixes.webp', mp4: 'olist-beat-19-three-fixes.mp4', section: 'Until finally',
+{ webp: 'olist-beat-19-three-fixes.webp', mp4: 'olist-beat-19-three-fixes.mp4', section: 'Until finally',
       note: "Three fixes, one per team. Customer Experience: warn customers about a delay before the review survey. Logistics: fix São Paulo to Rio first and book capacity before the busy months. Seller Acquisition: pilot recruiting local sellers in Rio." },
-    { webp: 'olist-beat-20-friday-means-friday.webp', mp4: 'olist-beat-20-friday-means-friday.mp4', section: 'And ever since',
+{ webp: 'olist-beat-20-friday-means-friday.webp', mp4: 'olist-beat-20-friday-means-friday.mp4', section: 'And ever since',
       note: "And ever since, when Olist says Friday, it means Friday." },
-    { webp: 'olist-beat-21-home-for-dinner.webp', mp4: 'olist-beat-21-home-for-dinner.mp4', section: 'And ever since',
+{ webp: 'olist-beat-21-home-for-dinner.webp', mp4: 'olist-beat-21-home-for-dinner.mp4', section: 'And ever since',
       note: "The job rebuilds everything every Monday, and an alert watches São Paulo to Rio like a lighthouse. And Rafael? He makes it home for dinner." },
-    { webp: 'olist-beat-22-thank-you.webp', mp4: 'olist-beat-22-thank-you.mp4', section: 'The end',
+{ webp: 'olist-beat-22-thank-you.webp', mp4: 'olist-beat-22-thank-you.mp4', section: 'The end',
       note: "Thank you! We'd love to take your questions, or show you the live dashboard and Genie." }
   ];
 
@@ -766,6 +781,8 @@ function initOlistTheater() {
 
   function renderScene(n) {
     var p = panels[n];
+    // Per panel description for screen readers, falling back to the number.
+    var label = (p.alt || ('Panel ' + (n + 1))).replace(/"/g, '&quot;');
     var loading = (n === 0) ? 'eager' : 'lazy';
     var open = '<div class="ol-slide" id="ol-slide-img" data-panel="' + (n + 1) + '" data-section="' + p.section + '">';
     var body;
@@ -777,12 +794,12 @@ function initOlistTheater() {
       // Returning to the slide rebuilds the element, so it replays from zero.
       body =
         '<video class="ol-panel-video" src="' + base + p.mp4 + '" poster="' + base + p.webp + '"' +
-        ' autoplay playsinline preload="auto" muted onerror="olClipFallback(this)"></video>';
+        ' autoplay playsinline preload="auto" muted aria-label="' + label + '" onerror="olClipFallback(this)"></video>';
     } else {
       // webp only, no png fallback: every browser that can run this viewer
       // decodes webp, and the pngs were 45 MB for no practical gain.
       body =
-        '<img class="ol-panel-image" src="' + base + p.webp + '" alt="Panel ' + (n + 1) + '" loading="' + loading + '" onerror="olPanelFallback(this)" />';
+        '<img class="ol-panel-image" src="' + base + p.webp + '" alt="' + label + '" loading="' + loading + '" onerror="olPanelFallback(this)" />';
     }
     stage.innerHTML = open + body + '</div>';
     var slide = stage.querySelector('.ol-slide');
