@@ -61,5 +61,222 @@
     "title": "How Machines See People",
     "section": "For the curious",
     "text": "For the curious\nThe story above is the human version. This section is the technical version. Read whichever serves you. If you came for the math, this is where it lives.\n\nThe objective function\nK-means optimizes one quantity. For data points \\(x_1, \\ldots, x_N\\) and \\(K\\) centroids \\(\\mu_1, \\ldots, \\mu_K\\), with \\(z_{ik} = 1\\) when point \\(i\\) is assigned to cluster \\(k\\) and \\(0\\) otherwise:\n\\[J = \\sum_{i=1}^{N} \\sum_{k=1}^{K} z_{ik} \\, \\lVert x_i - \\mu_k \\rVert^2\\]\nThe algorithm alternates between two steps. Fix the centroids, then choose each \\(z_{ik}\\) to minimize \\(J\\) (assign every point to its nearest centroid). Fix the assignments, then choose each \\(\\mu_k\\) to minimize \\(J\\) (set every centroid to the mean of its assigned points). Each step is guaranteed to either lower \\(J\\) or keep it the same. The process is guaranteed to converge.\nIt is not guaranteed to converge to the lowest possible \\(J\\). K-means finds a local minimum that depends on where the centroids were initialized. Two reasonable people running K-means on the same data with different random seeds can land on different clusterings, both locally optimal.\nThis is the formal mirror of the four choices Lina was making implicitly: \\(K\\) (how many centroids), the features in \\(x\\) (which dimensions to measure), the norm in \\(\\lVert \\cdot \\rVert\\) (which distance metric), and the slice of data she sampled (which time window). Change any of these and you change \\(J\\), and you can change which local minimum the algorithm finds.\n\n\n\nWithin-cluster sum of squares decreases at every iteration. Five random seeds, same data, K = 5. All five converge. Not all five land in the same place.\n\n\n\n\nA worked example\nSynthetic streaming-service customers. Four features per customer: weekly watch hours, genre variety, monthly spend, and number of devices. Five underlying groups generated with different means and spreads. Two thousand customers in total.\nimport numpy as np\nimport pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\n\n# X is a (2000, 4) array of watch_hours, genre_variety, monthly_spend, device_count\nX = StandardScaler().fit_transform(X)\nkm = KMeans(n_clusters=5, n_init=10, random_state=7)\nlabels = km.fit_predict(X)\n\n# project to 2D so we can see what the algorithm did\npca = PCA(n_components=2).fit(X)\nXY = pca.transform(X)\ncentroids_xy = pca.transform(km.cluster_centers_)\nStandardizing matters. Without it, monthly_spend (range roughly 0 to 60) would dominate device_count (range 1 to 5) purely because of unit choice. Standardization puts every feature on the same scale so the Euclidean distance treats them as equally important. This is itself a choice.\n\n\n\nPCA projection of the K = 5 K-means solution. Five colored clusters with brass X marks at the centroids. The picture is two-dimensional; the algorithm worked in four.\n\n\n\n\nThe elbow method\nRun K-means for \\(K = 1, 2, \\ldots, 10\\). Plot \\(J\\) at the converged solution against \\(K\\). As \\(K\\) increases, \\(J\\) has to decrease (more centroids means each point is on average closer to one of them). What you are looking for is a “bend” where adding another cluster stops buying you much.\nIn textbook plots the elbow is obvious. In real data it is almost always ambiguous. The chart below shows the elbow for the synthetic dataset. There is a defensible argument for \\(K = 3\\), \\(K = 4\\), or \\(K = 5\\).\n\n\n\nElbow plot. The shaded region marks a defensible range. Outside that region the answer is clearer; inside, it is a judgment call.\n\n\n\n\nSilhouette scores\nThe silhouette score for a point compares its average distance to the points in its own cluster against its average distance to the points in the nearest other cluster. The result is in \\([-1, +1]\\). Positive values say the point is closer to its own cluster than to any other. Negative values say it would be better off elsewhere. The mean silhouette across all points gives one number per choice of \\(K\\).\nSilhouette and elbow can disagree, and often do. When they do, you have to choose what you are optimizing for, and write that decision down.\n\n\n\nSilhouette scores for K from 2 to 10. The best K by this metric is highlighted in brass.\n\n\n\n\nStability via bootstrap\nThis is the test that would have saved Lina in the story above.\nResample the data with replacement. Run K-means on the bootstrap sample. Record, for every pair of customers, whether they ended up in the same cluster. Do this fifty times. For each pair, the fraction of bootstrap runs in which they were co-assigned is their consensus score.\nIf the clusters are real structure in the data, customers should be co-assigned almost every time. If the clusters are an artifact of sampling noise, the consensus matrix will be fuzzy.\nSort the matrix by a reference clustering and look at the result. Sharp dark blocks on the diagonal say the clusters are stable. Pale boundaries between blocks say the algorithm is uncertain where to draw the line.\n\n\n\nConsensus matrix from 50 bootstrap K-means runs at K = 5. Rows and columns sorted by a reference clustering. Dark blocks are stable groupings, lighter cells are unstable.\n\n\nIf you only run one clustering and report the personas, you have no idea whether they are real or whether you would have invented different personas given a different draw of the data.\n\n\nSame data, four stories\nThe most uncomfortable plot in this post. Same 2000 customers, four reasonable analytical choices, four different clusterings.\n\n\n\nK = 3 Euclidean, K = 5 Euclidean, K = 5 Manhattan, K = 5 cosine. Pick the one that supports your conclusion and you have a press release.\n\n\nEach of these clusterings could be defended. None of them is wrong. They are different answers to slightly different questions. The marketing team that builds five segments off the K = 5 Euclidean plot will tell a different story than the team that builds three segments off K = 3.\n\n\nWhere K-means breaks\nK-means is doing exactly what its objective tells it to do. The objective just does not match what we want from a clustering in every situation.\n\n\n\nThree failure modes. Non-spherical clusters get cut in half. Clusters of unequal density get merged or split. A handful of outliers drag centroids away from the real cluster centers.\n\n\nThe crescent-moons example is famous. K-means assumes clusters are roughly spherical and roughly equally sized in feature space. Crescents are neither, so K-means cuts each moon in half along the boundary that minimizes \\(J\\). The unequal-density example shows the same problem from a different angle: when one true cluster is much tighter than another, K-means tends to split the dense cluster and merge the sparse one to balance variance. The outlier example shows what happens when a few extreme points pull centroids away from where the mass of the data lives.\nNone of these are bugs. K-means is optimizing \\(J\\). The complaint is that \\(J\\) is not the thing we wanted.\n\n\nAlternatives\nDBSCAN. Density-based clustering. Finds clusters as connected regions of high density, marks low-density points as noise. Handles arbitrary cluster shapes and is robust to outliers. The choices move from \\(K\\) to two new parameters: a neighborhood radius and a minimum number of points to count as a dense region. Different choices, still choices.\nHierarchical clustering. Builds a tree of nested groupings. You can cut the tree at any level to get any number of clusters, and you can see how clusters merge as you relax the threshold. The choices move to the linkage rule (single, complete, average, Ward) and the cut height. The tree itself is a useful artifact even if you never commit to one cut.\nGaussian mixture models. Each cluster is a Gaussian distribution with its own mean and covariance, so clusters can be elongated, rotated, or differently sized. Fit by expectation-maximization. The choices move to \\(K\\), the covariance structure (full, diagonal, tied), and the assumption that the components really are Gaussian. The model also gives every point a soft probability of belonging to each cluster rather than a hard label.\nSwitching algorithms does not eliminate the problem from the story above. It moves the choices around. You still have to defend them in writing.\n\n\nA defensible practice\nA checklist that survives most clustering projects.\n\nStandardize features before clustering, or have a written reason not to.\nTry multiple \\(K\\) values. Show both elbow and silhouette plots. Note where they agree and where they do not.\nRun K-means with multiple random initializations (n_init = 10 or higher). Report the best result and a sense of the variance across initializations.\nBootstrap the data, run the clustering many times, and look at the consensus matrix. Report stability alongside the clustering.\nLabel the output as constructions, not discoveries. The personas exist because you built them. They do not exist in the data without you.\nDefend every choice in writing. If you cannot defend a choice, change it or document why you made it anyway.\n\n\n\nFurther reading\n\nHastie, T., Tibshirani, R., and Friedman, J. The Elements of Statistical Learning, Chapter 14 (Unsupervised Learning). The standard graduate-level reference.\nAggarwal, C. C. (ed.) Data Clustering: Algorithms and Applications. A broader survey of clustering methods, including density-based and graph-based approaches.\nMonti, S. et al. (2003). “Consensus Clustering: A Resampling-Based Method for Class Discovery and Visualization of Gene Expression Microarray Data.” The original paper on the bootstrap-stability approach used above.\nHennig, C. (2015). “What are the true clusters?” Pattern Recognition Letters, 64. The most honest paper on this question. Worth reading twice.\n\nThe code that generated these charts lives in the notebooks folder of the portfolio repo.\n↑ Back to top"
+  },
+  {
+    "objectID": "projects/olist/index.html#for-the-curious",
+    "href": "projects/olist/index.html#for-the-curious",
+    "title": "Arrives Friday",
+    "section": "For the curious",
+    "text": "For the curious\nComing soon.\n↑ Back to top"
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section",
+    "href": "Saad_Merna-customer_segmentation.html#section",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Lina just joined a streaming service as a junior analyst on the Customer Insights team. She has no idea what she is about to be asked."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-1",
+    "href": "Saad_Merna-customer_segmentation.html#section-1",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Her manager hands her a big task. Lina nods confidently. She is not sure what she just agreed to."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-2",
+    "href": "Saad_Merna-customer_segmentation.html#section-2",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She had never done cluster analysis. She had heard of it. She did not know what it actually did."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-3",
+    "href": "Saad_Merna-customer_segmentation.html#section-3",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She gave herself two weeks. She started at zero."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-4",
+    "href": "Saad_Merna-customer_segmentation.html#section-4",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "The first thing the book asked her to picture, turn every customer into a single dot. Where they sit in space depends on what you measure about them."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-5",
+    "href": "Saad_Merna-customer_segmentation.html#section-5",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She sketched it out. Each axis is a feature she measures. With two features, every customer is a dot in two dimensions. She could see the groups."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-6",
+    "href": "Saad_Merna-customer_segmentation.html#section-6",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "If she measures three things about each customer, the dots live in 3D. Four things, 4D. She can’t visualize 4D. Neither can anyone. This is why we need an algorithm."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-7",
+    "href": "Saad_Merna-customer_segmentation.html#section-7",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "K-means starts with you picking how many groups you want, then dropping that many centers into the data at random. Three is a guess. K is a choice."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-8",
+    "href": "Saad_Merna-customer_segmentation.html#section-8",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Every dot looks around and picks the center closest to it. Three groups form."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-9",
+    "href": "Saad_Merna-customer_segmentation.html#section-9",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Each center moves to the middle of its assigned group. The groups have moved a little. The centers have moved with them."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-10",
+    "href": "Saad_Merna-customer_segmentation.html#section-10",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She reassigns every dot, moves the centers again, and repeats. Each round changes a little less than the last."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-11",
+    "href": "Saad_Merna-customer_segmentation.html#section-11",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Eventually the centers stop moving. The algorithm has found its clusters. She had just hand drawn K-means."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-12",
+    "href": "Saad_Merna-customer_segmentation.html#section-12",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She had just seen K-means. Now she needed to learn what professionals call it."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-13",
+    "href": "Saad_Merna-customer_segmentation.html#section-13",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "K is the number of clusters. The centers are called centroids. That is the whole vocabulary, in two words."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-14",
+    "href": "Saad_Merna-customer_segmentation.html#section-14",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "The things you measure about each customer are called features. Each feature adds a dimension. More features means more dimensions."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-15",
+    "href": "Saad_Merna-customer_segmentation.html#section-15",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "The algorithm needs to know what close means. There are different ways to measure it. The most common is Euclidean, the ruler distance. Different choices give different clusters."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-16",
+    "href": "Saad_Merna-customer_segmentation.html#section-16",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Two weeks later she ran her first real clustering. K equals five. Five features. She had a Python script that worked. She had personas."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-17",
+    "href": "Saad_Merna-customer_segmentation.html#section-17",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She presented five personas. Marketing loved them. They built five email campaigns around the five segments."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-18",
+    "href": "Saad_Merna-customer_segmentation.html#section-18",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Early metrics looked great. Open rates were up. Lina got a Slack message that called her a wizard. She kept it pinned."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#see-k-means-run-live",
+    "href": "Saad_Merna-customer_segmentation.html#see-k-means-run-live",
+    "title": "How Machines See People",
+    "section": "See K-means run live",
+    "text": "See K-means run live\n\n  \n  See K-means run live\n  Click Start to watch it run. Use Step to walk through it one move at a time. Change K to see how different choices give different stories.\n\n  \n    Ready\n    Iteration:0\n  \n\n  \n\n  \n  \n    \n      \n        \n          \n        \n        \n          \n          \n        \n      \n      \n      \n      \n      watch time\n      spend\n      \n      \n      \n      \n    \n  \n\n  \n    Click Start to begin the algorithm. Each step will highlight as it runs.\n    \n      \n        \n        Drop K centroids randomly\n      \n      \n        \n        Assign each dot to its nearest centroid\n      \n      \n        \n        Move each centroid to its group's center\n      \n      \n        \n        Repeat steps 2 and 3 until nothing changes\n      \n      \n        \n        Converged\n      \n    \n    \n      Converged in 0 iterations. The centroids have stopped moving.\n    \n  \n  \n\n  \n    Start\n    Step\n    Reset\n    K =\n      \n        2345\n        678\n      \n    \n    Speed\n      \n    \n  \n\n\n\n\nThis is the algorithm we just walked through. Click Start to watch it run. Each step lights up as the algorithm executes it. Change K to see how the same data tells a different story."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-19",
+    "href": "Saad_Merna-customer_segmentation.html#section-19",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "And that is how Lina learned the algorithm. But the math was the easy part. The rest of the story is what happens when you take all of this back to work."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-20",
+    "href": "Saad_Merna-customer_segmentation.html#section-20",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Then a complaint came in. Sofia, an eight year premium subscriber, had received a discount email meant for the Deal Hunter segment. Sofia was not a Deal Hunter. The clusters had put her there anyway."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-21",
+    "href": "Saad_Merna-customer_segmentation.html#section-21",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She re-ran the clustering on fresh data, just to validate. The personas came out completely different. The same customers were now in different groups. Marketing had been chasing ghosts."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-22",
+    "href": "Saad_Merna-customer_segmentation.html#section-22",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Out of curiosity, she ran K-means with K=3, then K=8. Each gave a completely different set of personas. The data did not change. The story did."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-23",
+    "href": "Saad_Merna-customer_segmentation.html#section-23",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "She had made four choices, K, features, distance metric, and timing. She had presented all four as if they were facts. They had been guesses."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-24",
+    "href": "Saad_Merna-customer_segmentation.html#section-24",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Her manager did not blame her. She handed her a book. Read chapter four, she said. Then come back."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-25",
+    "href": "Saad_Merna-customer_segmentation.html#section-25",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "The book put it plainly. Cluster analysis does not discover types of customers that exist in nature. It builds a way of organizing customers based on the choices the analyst makes. The clusters are useful fictions, not natural facts."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-26",
+    "href": "Saad_Merna-customer_segmentation.html#section-26",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Her next clustering project came with a different attitude. She tested multiple K values. She validated stability with bootstrap samples. She defended every choice. The personas were labeled as constructions, not discoveries."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-27",
+    "href": "Saad_Merna-customer_segmentation.html#section-27",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "Months later, the work was different. So was Lina. She pinned a sticky note above her monitor that she never took down."
+  },
+  {
+    "objectID": "Saad_Merna-customer_segmentation.html#section-28",
+    "href": "Saad_Merna-customer_segmentation.html#section-28",
+    "title": "How Machines See People",
+    "section": "",
+    "text": "And that is what she learned."
   }
 ]

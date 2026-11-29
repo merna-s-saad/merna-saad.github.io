@@ -1,0 +1,893 @@
+---
+title: "Arrives Friday"
+page-layout: full
+toc: false
+title-block-banner: false
+html-math-method: mathjax
+---
+
+```{=html}
+<script>
+(function loadGSAP() {
+  if (typeof gsap !== 'undefined') { document.dispatchEvent(new Event('gsap-ready')); return; }
+  var savedDefine = window.define;
+  window.define = undefined;
+  var s1 = document.createElement('script');
+  s1.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+  s1.onload = function() { window.define = savedDefine; document.dispatchEvent(new Event('gsap-ready')); };
+  s1.onerror = function() { window.define = savedDefine; document.dispatchEvent(new Event('gsap-ready')); };
+  document.head.appendChild(s1);
+})();
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<link rel="preload" as="image" href="../../assets/olist-beat-01-arrives-friday.webp" type="image/webp">
+<link rel="preload" as="image" href="../../assets/olist-beat-02-the-olist-office.webp" type="image/webp">
+<link rel="preload" as="image" href="../../assets/olist-beat-03-the-promise-machine.webp" type="image/webp">
+
+<style>
+/* ===== Olist story page (scoped) ===== */
+.ol-intro { text-align:center; max-width:780px; margin:1.5rem auto 0; padding:0 1rem; }
+.ol-intro p { font-family:'Playfair Display', Georgia, serif; font-style:italic; color:#2c3e50; font-size:1.1rem; line-height:1.6; margin:0; }
+
+/* Floating nav button (top of page) */
+.ol-top-nav {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center;
+  max-width: 780px;
+  margin: 12px auto 0;
+}
+.ol-skip-anim {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  background: #2c3e50; color: #faf6ef; text-decoration: none;
+  border-radius: 999px; font-family:'Source Sans 3', sans-serif;
+  font-size: 0.85rem; font-weight: 500;
+  box-shadow: 0 4px 12px rgba(44,62,80,0.18);
+  border: 1px solid rgba(184,148,90,0.3);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.ol-skip-anim:hover { background:#1c2c3a; color:#faf6ef; transform: translateY(-1px); }
+.ol-skip-deep { background: #b8945a; color: #2c3e50; }
+.ol-skip-deep:hover { background:#a8854b; color:#2c3e50; }
+
+/* Keep the prose at reading width even though the page is page-layout: full,
+   so only the viewer breaks out wide. Title, deep-dive button and tagline share
+   one centred 780px axis, the same axis .ol-blog (720px) is centred on. */
+#title-block-header.quarto-title-block {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+#title-block-header.quarto-title-block .title { text-align: center; }
+
+/* Slideshow viewer
+
+   Sizing: the viewer wants to be as wide as the window allows (92vw), but it is
+   capped by height so the 16:9 stage, the notes bar and the chapter pills all
+   land above the fold. Width that exactly fills the remaining height is
+   (available height) * 16/9, plus the viewer's own 12px side padding.
+   Whichever of the two is smaller wins, so neither axis ever overflows. */
+.ol-viewer {
+  /* Static fallback only. fitStage() measures the real navbar, title block and
+     chrome on load and resize and overwrites --ol-stage-max-h inline. These
+     numbers are deliberately conservative so a no-JS render still fits. */
+  --ol-header-h: 260px;  /* navbar + title block + button + intro line */
+  --ol-chrome-h: 150px;  /* notes row + controls + pills row + progress + padding */
+  --ol-stage-max-h: calc(100vh - var(--ol-header-h) - var(--ol-chrome-h));
+  /* max(480px, ...) stops a short or landscape-phone window from collapsing the
+     stage to a stamp; 92vw still caps it so it never overflows sideways. */
+  --ol-viewer-w: min(92vw, max(480px, calc(var(--ol-stage-max-h) * 16 / 9 + 24px)));
+
+  position: relative;
+  width: var(--ol-viewer-w);
+  max-width: 92vw;
+  /* Break out of main.content's column without touching Quarto's grid: shift
+     left by half the overflow so the viewer stays centred on the page axis. */
+  margin: 1.25rem auto 0;
+  margin-left: calc(50% - var(--ol-viewer-w) / 2);
+  margin-right: auto;
+  background: #faf6ef;
+  border-radius: 14px;
+  box-shadow: 0 10px 38px rgba(44,62,80,0.10);
+  border: 1px solid rgba(44,62,80,0.08);
+  padding: 12px 12px 0;
+  overflow: visible;
+  box-sizing: border-box;
+}
+.ol-viewer:fullscreen,
+.ol-viewer:-webkit-full-screen {
+  width: 100vw; height: 100vh; max-width: none; border-radius: 0;
+  padding: 0; margin: 0;
+  background: #1c2c3a;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ol-viewer-stage {
+  position: relative;
+  background: #faf6ef;
+  border-radius: 10px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* Safety net: if the width cap is ever out-sized by a short window, clamp the
+     stage height here. object-fit: contain letterboxes rather than crops. */
+  max-height: var(--ol-stage-max-h);
+  display: flex; align-items: center; justify-content: center;
+  overflow: visible;
+}
+.ol-slide {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 220ms ease-in-out;
+  overflow: visible;
+}
+.ol-slide.fading { opacity: 0; }
+.ol-slide picture {
+  display: block; width: 100%; height: 100%;
+}
+.ol-panel-image, .ol-slide img,
+.ol-panel-video, .ol-slide video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Placeholder card shown when a panel's artwork is not on disk yet */
+.ol-placeholder {
+  width: 100%; height: 100%;
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px;
+  background: #faf6ef;
+  border: 2px dashed rgba(184,148,90,0.55);
+  border-radius: 10px;
+  text-align: center;
+  padding: 24px;
+}
+.ol-placeholder-num {
+  font-family: 'Caveat', 'Kalam', cursive;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: #2c3e50;
+  line-height: 1;
+}
+.ol-placeholder-sec {
+  font-family: 'Caveat', 'Kalam', cursive;
+  font-weight: 500;
+  font-size: clamp(1.2rem, 2.6vw, 1.9rem);
+  color: #b8945a;
+  line-height: 1.2;
+}
+.ol-placeholder-hint {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(44,62,80,0.45);
+}
+.ol-viewer:fullscreen .ol-placeholder,
+.ol-viewer:-webkit-full-screen .ol-placeholder {
+  background: #1c2c3a;
+  border-color: rgba(184,148,90,0.5);
+  border-radius: 0;
+}
+.ol-viewer:fullscreen .ol-placeholder-num,
+.ol-viewer:-webkit-full-screen .ol-placeholder-num { color: #faf6ef; }
+.ol-viewer:fullscreen .ol-placeholder-hint,
+.ol-viewer:-webkit-full-screen .ol-placeholder-hint { color: rgba(250,246,239,0.5); }
+
+/* Fullscreen: image fills the available space, chrome rows stack below it in normal flow */
+.ol-viewer:fullscreen .ol-viewer-stage,
+.ol-viewer:-webkit-full-screen .ol-viewer-stage {
+  aspect-ratio: auto;
+  width: 100vw;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;  /* fullscreen owns the height; drop the in-page cap */
+  border-radius: 0;
+  background: #1c2c3a;
+}
+.ol-viewer:fullscreen .ol-panel-image,
+.ol-viewer:fullscreen .ol-slide img,
+.ol-viewer:fullscreen .ol-panel-video,
+.ol-viewer:fullscreen .ol-slide video,
+.ol-viewer:-webkit-full-screen .ol-panel-image,
+.ol-viewer:-webkit-full-screen .ol-slide img,
+.ol-viewer:-webkit-full-screen .ol-panel-video,
+.ol-viewer:-webkit-full-screen .ol-slide video {
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100%;
+  object-fit: contain;
+}
+.ol-viewer:fullscreen .ol-chrome-row,
+.ol-viewer:-webkit-full-screen .ol-chrome-row {
+  position: static;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: 10px 18px;
+  gap: 12px;
+  background: rgba(28,44,58,0.92);
+  border-top: 1px solid rgba(184,148,90,0.25);
+  box-sizing: border-box;
+}
+.ol-viewer:fullscreen .ol-notes,
+.ol-viewer:-webkit-full-screen .ol-notes {
+  background: rgba(44,62,80,0.55);
+  color: #faf6ef;
+  border: 1px solid rgba(184,148,90,0.4);
+  max-height: 56px;
+  font-size: 14px;
+  padding: 8px 44px 8px 18px;
+}
+.ol-viewer:fullscreen .ol-notes-close,
+.ol-viewer:-webkit-full-screen .ol-notes-close {
+  color: #faf6ef; border-color: rgba(250,246,239,0.4);
+}
+.ol-viewer:fullscreen .ol-controls,
+.ol-viewer:-webkit-full-screen .ol-controls {
+  padding: 0;
+  background: transparent;
+}
+.ol-viewer:fullscreen .ol-ctrl-btn,
+.ol-viewer:-webkit-full-screen .ol-ctrl-btn {
+  background: rgba(250,246,239,0.92);
+  color: #2c3e50;
+  border: 1px solid rgba(184,148,90,0.4);
+}
+.ol-viewer:fullscreen .ol-ctrl-btn:hover:not(:disabled),
+.ol-viewer:-webkit-full-screen .ol-ctrl-btn:hover:not(:disabled) {
+  background: #faf6ef;
+}
+.ol-viewer:fullscreen .ol-counter,
+.ol-viewer:-webkit-full-screen .ol-counter {
+  color: #faf6ef;
+}
+.ol-viewer:fullscreen .ol-sections-row,
+.ol-viewer:-webkit-full-screen .ol-sections-row {
+  position: static;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: 8px 18px 12px;
+  gap: 6px;
+  background: rgba(28,44,58,0.95);
+  box-sizing: border-box;
+}
+.ol-viewer:fullscreen .ol-section-btn,
+.ol-viewer:-webkit-full-screen .ol-section-btn {
+  border-color: rgba(184,148,90,0.5);
+}
+.ol-viewer:fullscreen .ol-section-label,
+.ol-viewer:-webkit-full-screen .ol-section-label {
+  color: #faf6ef;
+  mix-blend-mode: normal;
+}
+.ol-viewer:fullscreen .ol-section-btn.has-fill .ol-section-fill,
+.ol-viewer:-webkit-full-screen .ol-section-btn.has-fill .ol-section-fill {
+  background: #b8945a;
+}
+.ol-viewer:fullscreen .ol-progress,
+.ol-viewer:-webkit-full-screen .ol-progress {
+  flex: 0 0 auto;
+  margin: 0;
+  background: rgba(184,148,90,0.18);
+}
+
+/* Fullscreen button */
+.ol-fs-btn {
+  position: absolute; top: 14px; right: 14px; z-index: 6;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(44,62,80,0.85); color:#faf6ef;
+  border: 1px solid rgba(184,148,90,0.4);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.18s ease, transform 0.18s ease;
+}
+.ol-fs-btn:hover { background:#2c3e50; transform: scale(1.05); }
+.ol-fs-btn svg { display: block; }
+
+/* Chrome row: notes pill on the left + controls cluster on the right (single row below the image) */
+.ol-chrome-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 0 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ol-notes {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  background: #f5efe0;
+  color: #2c3e50;
+  border: 1px solid rgba(184, 148, 90, 0.4);
+  border-radius: 999px;
+  padding: 10px 44px 10px 18px;
+  font-family:'Source Sans 3', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  max-height: 60px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(44,62,80,0.06);
+}
+.ol-notes.hidden { display: none; }
+.ol-notes-close {
+  position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 50%;
+  background: transparent; border: 1px solid rgba(44,62,80,0.25);
+  color: #2c3e50; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+}
+.ol-notes-close:hover { background: rgba(44,62,80,0.08); }
+
+/* Controls cluster (notes toggle, prev arrow, counter, next arrow) */
+.ol-controls {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px; padding: 0; flex: 0 0 auto;
+}
+.ol-ctrl-btn {
+  background: #faf6ef; color: #2c3e50;
+  border: 1px solid rgba(44,62,80,0.2);
+  padding: 7px 12px; border-radius: 8px;
+  font-family:'Source Sans 3', sans-serif; font-size: 0.88rem;
+  cursor: pointer; transition: background 0.15s ease, transform 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ol-ctrl-btn:hover:not(:disabled) { background:#f0e9d8; }
+.ol-ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ol-counter {
+  font-family:'Source Sans 3', sans-serif; font-size: 0.88rem;
+  color:#2c3e50; padding: 0 8px; min-width: 56px; text-align:center;
+}
+.ol-arrow { width:18px; height:18px; }
+
+/* Section navigation row (centered pills) */
+.ol-sections-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 12px;
+  padding: 0 12px 8px;
+  justify-content: center;
+}
+.ol-section-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 12px;
+  border: 1px solid #2c3e50;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  font-family:'Source Sans 3', sans-serif;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.ol-section-btn:hover { background: rgba(44,62,80,0.06); }
+.ol-section-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: #2c3e50;
+  transition: width 0.3s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+.ol-section-label {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  font-size: 12.5px;
+  line-height: 1;
+  pointer-events: none;
+  color: #faf6ef;
+  mix-blend-mode: difference;
+}
+.ol-section-btn.active {
+  box-shadow: 0 3px 8px rgba(44,62,80,0.18);
+}
+
+/* Progress bar at the very bottom edge of the viewer */
+.ol-progress {
+  position: relative; height: 3px; background: rgba(44,62,80,0.08);
+  margin: 4px -18px 0;
+}
+.ol-progress-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3%;
+  background: linear-gradient(90deg, #2c3e50, #b8945a);
+  transition: width 0.25s ease;
+}
+
+@media (max-width: 720px) {
+  /* Phones: the window is the constraint, not the height budget. Sit flush in
+     the content column and let the stage take its natural 16:9. */
+  .ol-viewer {
+    --ol-header-h: 120px;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 14px 12px 0;
+  }
+  .ol-viewer-stage { max-height: none; }
+  #title-block-header.quarto-title-block { max-width: 100%; }
+  .ol-chrome-row { gap: 10px; padding: 0 6px; flex-wrap: wrap; }
+  .ol-notes { font-size: 13px; padding: 9px 38px 9px 16px; max-height: 72px; }
+  .ol-section-btn { padding: 5px 10px; }
+  .ol-section-label { font-size: 11.5px; }
+}
+
+/* ============= "FOR THE CURIOUS" BLOG ============= */
+.ol-blog {
+  max-width: 720px;
+  margin: 80px auto 0;
+  padding: 0 1.25rem 2.5rem;
+  color: #2c3e50;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 17px; line-height: 1.7;
+}
+.ol-blog h2.ol-blog-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600; font-size: 2.1rem; margin: 0 0 8px;
+  color: #2c3e50; letter-spacing: 0.2px;
+}
+.ol-blog .ol-blog-lede {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic; font-size: 1.05rem; color: #4a5a6a;
+  margin: 0 0 32px;
+}
+.ol-blog h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600; font-size: 1.45rem; color: #2c3e50;
+  margin: 44px 0 12px;
+}
+.ol-blog p { margin: 0 0 16px; }
+.ol-blog ul { padding-left: 1.4rem; margin: 0 0 20px; }
+.ol-blog ul li { margin-bottom: 8px; }
+.ol-blog a { color: #b8945a; text-decoration: underline; }
+.ol-blog a:hover { color: #8c6f3e; }
+.ol-blog img {
+  display: block; max-width: 100%; height: auto;
+  border: 1px solid rgba(44,62,80,0.18); border-radius: 8px;
+  margin: 24px 0;
+  background: #faf6ef;
+}
+.ol-blog figure { margin: 24px 0; }
+.ol-blog figcaption {
+  font-size: 14px; color: #5a6470; font-style: italic;
+  text-align: center; margin-top: 6px;
+}
+.ol-blog pre {
+  background: #f8f3e3; color: #2c3e50;
+  border-radius: 4px; padding: 16px;
+  font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
+  font-size: 14px; line-height: 1.55;
+  overflow-x: auto;
+  border: 1px solid rgba(44,62,80,0.10);
+}
+.ol-blog code {
+  background: rgba(184,148,90,0.12); color: #2c3e50;
+  padding: 1px 6px; border-radius: 4px;
+  font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
+  font-size: 0.94em;
+}
+.ol-blog pre code { background: transparent; padding: 0; font-size: 14px; }
+.ol-blog .ol-blog-math {
+  background: #faf6ef; border-left: 3px solid #b8945a;
+  padding: 14px 18px; margin: 18px 0; border-radius: 4px;
+  overflow-x: auto;
+}
+.ol-blog .ol-blog-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 36px 0 0; padding: 9px 18px;
+  background: #2c3e50; color: #faf6ef; text-decoration: none;
+  border-radius: 999px; font-size: 0.92rem;
+  border: 1px solid rgba(184,148,90,0.3);
+}
+.ol-blog .ol-blog-back:hover { background:#1c2c3a; color: #faf6ef; }
+</style>
+
+<div class="ol-top-nav">
+  <a href="#ol-blog" class="ol-skip-anim ol-skip-deep" id="ol-skip-deep">&darr; Technical deep dive</a>
+</div>
+
+<div class="ol-intro">
+  <p>A story about a promise, a broken parcel tag, and the data pipeline that fixed it.</p>
+</div>
+
+<div class="ol-viewer" id="ol-viewer">
+  <button class="ol-fs-btn" id="ol-fs" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9V3h6"></path>
+      <path d="M21 9V3h-6"></path>
+      <path d="M3 15v6h6"></path>
+      <path d="M21 15v6h-6"></path>
+    </svg>
+  </button>
+  <div class="ol-viewer-stage" id="ol-stage">
+    <div style="text-align:center;padding:40px;color:#5a5a5a;font-style:italic;">Loading story&hellip;</div>
+  </div>
+
+  <div class="ol-chrome-row" id="ol-chrome-row">
+    <div class="ol-notes" id="ol-notes">
+      <span id="ol-notes-text"></span>
+      <button class="ol-notes-close" id="ol-notes-close" aria-label="Hide notes" title="Hide notes">&times;</button>
+    </div>
+    <div class="ol-controls">
+      <button class="ol-ctrl-btn" id="ol-notes-toggle" title="Toggle notes (N)">Hide notes</button>
+      <button class="ol-ctrl-btn" id="ol-prev" disabled aria-label="Previous slide">
+        <svg class="ol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <span class="ol-counter" id="ol-counter">1 / 26</span>
+      <button class="ol-ctrl-btn" id="ol-next" aria-label="Next slide">
+        <svg class="ol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ol-sections-row" id="ol-sections"></div>
+
+  <div class="ol-progress"><div class="ol-progress-fill" id="ol-progress"></div></div>
+</div>
+
+<script>
+// Called inline from a panel's onerror attribute. Inline (rather than a listener
+// attached after innerHTML) because the request starts the moment innerHTML is
+// assigned and the error can fire before a listener would be attached.
+window.olPanelFallback = function(el) {
+  var slide = el && el.closest ? el.closest('.ol-slide') : null;
+  if (!slide || slide.dataset.placeheld === '1') return;
+  slide.dataset.placeheld = '1';
+  var num = slide.getAttribute('data-panel') || '';
+  var sec = slide.getAttribute('data-section') || '';
+  var div = document.createElement('div');
+  div.className = 'ol-placeholder';
+  var nEl = document.createElement('div');
+  nEl.className = 'ol-placeholder-num';
+  nEl.textContent = 'Panel ' + num;
+  var sEl = document.createElement('div');
+  sEl.className = 'ol-placeholder-sec';
+  sEl.textContent = sec;
+  var hEl = document.createElement('div');
+  hEl.className = 'ol-placeholder-hint';
+  hEl.textContent = 'artwork coming';
+  div.appendChild(nEl); div.appendChild(sEl); div.appendChild(hEl);
+  slide.innerHTML = '';
+  slide.appendChild(div);
+};
+
+// A video whose mp4 is not on disk yet degrades to its poster image, so the
+// slide still carries the artwork. Only if the poster is missing too does the
+// placeholder card take over.
+window.olVideoFallback = function(v) {
+  var slide = v && v.closest ? v.closest('.ol-slide') : null;
+  if (!slide) return;
+  var poster = v.getAttribute('poster');
+  if (!poster) { window.olPanelFallback(v); return; }
+  var img = document.createElement('img');
+  img.className = 'ol-panel-image';
+  img.src = poster;
+  img.alt = 'Panel ' + (slide.getAttribute('data-panel') || '');
+  img.setAttribute('onerror', 'olPanelFallback(this)');
+  slide.innerHTML = '';
+  slide.appendChild(img);
+};
+
+function initOlistTheater() {
+  var hasGsap = typeof gsap !== 'undefined';
+  var viewer = document.getElementById('ol-viewer');
+  var stage = document.getElementById('ol-stage');
+  var notesEl = document.getElementById('ol-notes');
+  var notesText = document.getElementById('ol-notes-text');
+  var notesCloseBtn = document.getElementById('ol-notes-close');
+  var notesToggle = document.getElementById('ol-notes-toggle');
+  var prevBtn = document.getElementById('ol-prev');
+  var nextBtn = document.getElementById('ol-next');
+  var counterEl = document.getElementById('ol-counter');
+  var sectionsBar = document.getElementById('ol-sections');
+  var progressEl = document.getElementById('ol-progress');
+  var fsBtn = document.getElementById('ol-fs');
+  var current = 0;
+  var notesVisible = true;
+  var preloaded = {};
+  var base = '../../assets/';
+
+  var panels = [
+    { webp: 'olist-beat-01-arrives-friday.webp', section: 'Cover',
+      note: "Hi everyone, we're AJ, Ruby and Merna. Every order on Olist comes with a date. This is a story about that date, and about what happens when it slips." },
+    { type: 'video', mp4: 'olist-beat-00-zoom.mp4', poster: 'olist-beat-02-the-olist-office.webp', section: 'Once upon a time',
+      note: "We start far away, and zoom into São Paulo, into Olist." },
+    { webp: 'olist-beat-02-the-olist-office.webp', section: 'Once upon a time',
+      note: "Once upon a time, in São Paulo, there was Olist: a marketplace that connects thousands of small Brazilian shops to buyers all over the country. And this is Rafael. He builds the dashboards everyone relies on." },
+    { webp: 'olist-beat-03-the-promise-machine.webp', section: 'Once upon a time',
+      note: "Every order comes with a promise: a date. When the date holds, everyone's happy. Rafael's job is to show leadership how well those promises are kept." },
+    { webp: 'olist-beat-04-rafael-s-nights.webp', section: 'Every day',
+      note: "Every day, the same routine. Thirteen raw files: orders, reviews, sellers, payments. Every night Rafael stitches them together by hand, and every night dinner at home happens without him." },
+    { webp: 'olist-beat-05-meet-ana.webp', section: 'Every day',
+      note: "Meanwhile in Rio, Ana orders a lamp for her mom's birthday on Saturday. The site promises Friday. Perfect." },
+    { webp: 'olist-beat-06-friday.webp', section: 'Until one day',
+      note: "Until one day, Friday came, and the parcel didn't." },
+    { webp: 'olist-beat-07-one-star.webp', section: 'Until one day',
+      note: "The party happens without the gift. Ana leaves one star before the parcel even shows up. She's not alone: 70% of late parcels are reviewed before they arrive, at an average of 1.65 stars." },
+    { webp: 'olist-beat-08-the-storm-of-stars.webp', section: 'Until one day',
+      note: "Ana's review is one of thousands. Broken promises are only 8.6% of orders, but they draw 36.7% of all the one and two star reviews. And that lands on the CEO's desk." },
+    { webp: 'olist-beat-09-which-one-is-true.webp', section: 'Until one day',
+      note: "Then the meeting. Two teams bring two different late rates, built from the same messy files. Beatriz asks the simplest question: which one is true? And Rafael doesn't know." },
+    { webp: 'olist-beat-10-rock-bottom.webp', section: 'Until one day',
+      note: "That night Rafael realizes the problem isn't the charts. It's that nobody can trust the data underneath them, including him." },
+    { webp: 'olist-beat-11-start-digging.webp', section: 'Because of that',
+      note: "Because of that, he stops patching spreadsheets and goes to the source. He builds a pipeline in Databricks, in three layers: Bronze, Silver and Gold." },
+    { webp: 'olist-beat-12-bronze-the-mine.webp', section: 'Because of that',
+      note: "Bronze is the mine. All 13 files go in exactly as delivered, every column as text, checked against the original sources. Nothing is changed and nothing is thrown away." },
+    { webp: 'olist-beat-13-silver-the-river.webp', section: 'Because of that',
+      note: "Silver is the river. 31 cleaning rules pan out the mud, and rows we can't trust go into a quarantine cart. And there were traps: promise dates with no time of day, a join that turns 99 thousand rows into 15 million, orders with two reviews, and deliveries that stop being recorded after August 2018." },
+    { webp: 'olist-beat-14-gold-the-forge.webp', section: 'Because of that',
+      note: "Gold is the forge. The clean data becomes a star schema: one fact table per order and per item, with dimensions around it. Every weekly build runs 24 checks. If even one fails, nothing gets published." },
+    { webp: 'olist-beat-14b-the-journey.webp', section: 'Because of that',
+      note: "Here's the whole journey in one picture. Bronze keeps the raw data exactly as delivered. Silver cleans it and sets aside what we can't trust. Gold makes it ready to answer questions. Every dashboard and every Genie answer starts from Gold." },
+    { webp: 'olist-beat-14c-the-real-pipeline.webp', section: 'Because of that',
+      note: "And here's what it really looks like in Databricks. Thirteen raw files land in Bronze. Silver applies 31 cleaning rules and quarantines what we can't trust. Gold is the star schema, checked by 24 tests on every weekly build. The dashboards and Genie read only from Gold." },
+    { webp: 'olist-beat-14d-our-pipeline-in-10-steps.webp', section: 'Because of that',
+      note: "Here's the whole pipeline in ten steps. We ingest 13 files and keep them as Bronze tables. We profile every problem, apply 31 cleaning rules, and quarantine what we can't trust. Gold is the star schema, gated by 24 checks. Then come the dashboards and Genie, and every Monday a job rebuilds everything and an alert watches São Paulo to Rio." },
+    { webp: 'olist-beat-15-the-easy-fix-that-isn-t.webp', section: 'Because of that',
+      note: "His first idea: just promise three days later. It only takes the broken rate from 8.6 to 6.6 percent. The real problem was somewhere specific." },
+    { webp: 'olist-beat-16-the-map-lights-up.webp', section: 'Because of that',
+      note: "With data he could trust, the answer jumped out. São Paulo to Rio breaks 17.1% of its promises: 678 more than the national rate predicts, more than the next nine routes combined." },
+    { webp: 'olist-beat-17-why-rio.webp', section: 'Because of that',
+      note: "Why Rio? Rio has very few local sellers per resident, so 91.5% of its orders come from another state, mostly São Paulo. A parcel from São Paulo takes about 13 days. From a Rio seller, about 5." },
+    { webp: 'olist-beat-18-one-truth.webp', section: 'Until finally',
+      note: "Until finally, the same boardroom, but this time there's one number. The dashboards show it, and Beatriz doesn't even need Rafael: she asks Genie in plain English and gets the answer, with the SQL behind it." },
+    { webp: 'olist-beat-19-three-fixes.webp', section: 'Until finally',
+      note: "Three fixes, one per team. Customer Experience: warn customers about a delay before the review survey. Logistics: fix São Paulo to Rio first and book capacity before the busy months. Seller Acquisition: pilot recruiting local sellers in Rio." },
+    { webp: 'olist-beat-20-friday-means-friday.webp', section: 'And ever since',
+      note: "And ever since, when Olist says Friday, it means Friday." },
+    { webp: 'olist-beat-21-home-for-dinner.webp', section: 'And ever since',
+      note: "The job rebuilds everything every Monday, and an alert watches São Paulo to Rio like a lighthouse. And Rafael? He makes it home for dinner." },
+    { webp: 'olist-beat-22-thank-you.webp', section: 'The end',
+      note: "Thank you! We're AJ, Ruby and Merna. We'd love to take your questions, or show you the live dashboard and Genie." }
+  ];
+
+  var sectionOrder = ['Cover','Once upon a time','Every day','Until one day','Because of that','Until finally','And ever since','The end'];
+  var sectionFirstIndex = {};
+  var sectionCount = {};
+  sectionOrder.forEach(function(name) {
+    sectionCount[name] = 0;
+    for (var i = 0; i < panels.length; i++) {
+      if (panels[i].section === name) {
+        if (sectionFirstIndex[name] === undefined) sectionFirstIndex[name] = i;
+        sectionCount[name] += 1;
+      }
+    }
+  });
+
+  // Build section nav bar with a progressive fill inside each pill
+  var sectionFills = {};
+  sectionOrder.forEach(function(name) {
+    var btn = document.createElement('button');
+    btn.className = 'ol-section-btn';
+    btn.dataset.section = name;
+    var fill = document.createElement('span');
+    fill.className = 'ol-section-fill';
+    fill.style.width = '0%';
+    var label = document.createElement('span');
+    label.className = 'ol-section-label';
+    label.textContent = name;
+    btn.appendChild(fill);
+    btn.appendChild(label);
+    btn.addEventListener('click', function() {
+      if (typeof sectionFirstIndex[name] === 'number') goTo(sectionFirstIndex[name]);
+    });
+    sectionsBar.appendChild(btn);
+    sectionFills[name] = { btn: btn, fill: fill };
+  });
+
+  function preload(i) {
+    if (i < 0 || i >= panels.length) return;
+    if (preloaded[i]) return;
+    if (panels[i].type === 'video') { preloaded[i] = true; return; }
+    var img = new Image();
+    img.src = base + panels[i].webp;
+    preloaded[i] = img;
+  }
+
+  function renderScene(n) {
+    var p = panels[n];
+    var loading = (n === 0) ? 'eager' : 'lazy';
+    var open = '<div class="ol-slide" id="ol-slide-img" data-panel="' + (n + 1) + '" data-section="' + p.section + '">';
+    var body;
+    if (p.type === 'video') {
+      // src on the element itself, not a child source, so the error event
+      // reaches the onerror handler and the placeholder can take over.
+      body =
+        '<video class="ol-panel-video" src="' + base + p.mp4 + '"' +
+        (p.poster ? ' poster="' + base + p.poster + '"' : '') +
+        ' muted playsinline autoplay preload="metadata" onerror="olVideoFallback(this)"></video>';
+    } else {
+      // webp only, no png fallback: every browser that can run this viewer
+      // decodes webp, and the pngs were 45 MB for no practical gain.
+      body =
+        '<img class="ol-panel-image" src="' + base + p.webp + '" alt="Panel ' + (n + 1) + '" loading="' + loading + '" onerror="olPanelFallback(this)" />';
+    }
+    stage.innerHTML = open + body + '</div>';
+    if (p.type === 'video') {
+      var v = stage.querySelector('video');
+      if (v) {
+        v.muted = true;
+        var played = v.play();
+        if (played && played.catch) played.catch(function() {});
+      }
+    }
+    if (hasGsap) {
+      gsap.fromTo(stage.querySelector('.ol-slide'),
+        { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' });
+    }
+  }
+
+  function updateSectionsActive() {
+    var current_section = panels[current].section;
+    sectionOrder.forEach(function(name) {
+      var ref = sectionFills[name];
+      if (!ref) return;
+      var first = sectionFirstIndex[name];
+      var total = sectionCount[name] || 1;
+      var pct;
+      if (current < first) {
+        pct = 0;
+      } else if (current >= first + total) {
+        pct = 100;
+      } else {
+        pct = ((current - first + 1) / total) * 100;
+      }
+      if (hasGsap) {
+        gsap.to(ref.fill, { width: pct + '%', duration: 0.3, ease: 'power2.out' });
+      } else {
+        ref.fill.style.width = pct + '%';
+      }
+      ref.btn.classList.toggle('active', name === current_section);
+      ref.btn.classList.toggle('has-fill', pct > 0);
+      ref.btn.classList.toggle('full-fill', pct >= 100);
+    });
+  }
+
+  function goTo(n) {
+    if (n < 0 || n >= panels.length) return;
+    var prevSlide = stage.querySelector('.ol-slide');
+    var leavingVideo = stage.querySelector('video');
+    if (leavingVideo) { try { leavingVideo.pause(); } catch (e) {} }
+    var commit = function() {
+      current = n;
+      renderScene(n);
+      notesText.textContent = panels[n].note;
+      counterEl.textContent = (n + 1) + ' / ' + panels.length;
+      prevBtn.disabled = (n === 0);
+      nextBtn.disabled = (n === panels.length - 1);
+      progressEl.style.width = (((n + 1) / panels.length) * 100) + '%';
+      updateSectionsActive();
+      preload(n + 1); preload(n + 2);
+    };
+    if (!prevSlide) { commit(); return; }
+    prevSlide.classList.add('fading');
+    setTimeout(commit, 200);
+  }
+
+  prevBtn.addEventListener('click', function() { goTo(current - 1); });
+  nextBtn.addEventListener('click', function() { goTo(current + 1); });
+
+  function setNotesVisible(v) {
+    notesVisible = v;
+    if (v) {
+      notesEl.classList.remove('hidden');
+      notesToggle.textContent = 'Hide notes';
+    } else {
+      notesEl.classList.add('hidden');
+      notesToggle.textContent = 'Show notes';
+    }
+  }
+  notesCloseBtn.addEventListener('click', function() { setNotesVisible(false); });
+  notesToggle.addEventListener('click', function() { setNotesVisible(!notesVisible); });
+
+  function isFullscreen() {
+    return document.fullscreenElement === viewer || document.webkitFullscreenElement === viewer;
+  }
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      if (viewer.requestFullscreen) viewer.requestFullscreen();
+      else if (viewer.webkitRequestFullscreen) viewer.webkitRequestFullscreen();
+    }
+  }
+  fsBtn.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', function(e) {
+    var rect = viewer.getBoundingClientRect();
+    var inView = rect.top < window.innerHeight && rect.bottom > 0;
+    if (!inView && !isFullscreen()) return;
+    if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { goTo(current - 1); e.preventDefault(); }
+    else if (e.key === 'n' || e.key === 'N') { setNotesVisible(!notesVisible); e.preventDefault(); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
+  });
+
+  // ---- Fit the stage to the real window -------------------------------------
+  // The static CSS budget is a guess and was too tight (a 14in MacBook in Chrome
+  // with a bookmarks bar pushed the chapter pills below the fold). Measure what
+  // is actually above the viewer, and what the viewer spends on chrome, then
+  // hand the leftover height to --ol-stage-max-h. The CSS calc() stays as the
+  // no-JS fallback.
+  var BOTTOM_GAP = 16;   // breathing room under the pills
+  var MIN_STAGE_H = 200; // never collapse the stage, scroll instead
+
+  function fitStage() {
+    if (isFullscreen()) return;          // fullscreen owns its own layout
+    if (window.innerWidth <= 720) {      // phones use the natural 16:9 rule
+      viewer.style.removeProperty('--ol-stage-max-h');
+      return;
+    }
+    // Distance from the top of the window to the top of the viewer, with the
+    // page scrolled to the top. Nothing above the viewer depends on stage size,
+    // so this is stable.
+    var top = viewer.getBoundingClientRect().top + (window.pageYOffset || 0);
+    // Everything the viewer spends on something other than the stage: its own
+    // padding, the notes row, the controls, the pills row, the progress bar and
+    // the margins between them.
+    var nonStage = viewer.offsetHeight - stage.offsetHeight;
+    var avail = window.innerHeight - top - nonStage - BOTTOM_GAP;
+    if (avail < MIN_STAGE_H) avail = MIN_STAGE_H;
+    viewer.style.setProperty('--ol-stage-max-h', Math.floor(avail) + 'px');
+  }
+
+  // Run twice: the first pass changes the viewer width, which can rewrap the
+  // notes line and shift nonStage by a row. The second pass settles it.
+  function fitStageSettled() {
+    fitStage();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(fitStage);
+    else setTimeout(fitStage, 16);
+  }
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fitStageSettled, 120);
+  });
+  window.addEventListener('orientationchange', function() {
+    setTimeout(fitStageSettled, 200);
+  });
+  document.addEventListener('fullscreenchange', fitStageSettled);
+  document.addEventListener('webkitfullscreenchange', fitStageSettled);
+  window.addEventListener('load', fitStageSettled);
+  // Web fonts change the title block height after first paint.
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(fitStageSettled).catch(function() {});
+  }
+
+  preload(0); preload(1); preload(2);
+  goTo(0);
+  fitStageSettled();
+}
+if (typeof gsap !== 'undefined') { initOlistTheater(); }
+else { document.addEventListener('gsap-ready', initOlistTheater); }
+</script>
+```
+
+::: {.ol-blog #ol-blog}
+
+## For the curious {.ol-blog-title}
+
+Coming soon.
+
+<a href="#ol-skip-deep" class="ol-blog-back">&uarr; Back to top</a>
+
+:::

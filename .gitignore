@@ -1,5 +1,6 @@
 /.quarto/
 **/*.quarto_ipynb
+**/*.quarto_ipynb*
 docs/Saad_Merna-customer_segmentation.html
 
 # RSM VS Code generated files
@@ -8,3 +9,5 @@ projects/charitable-giving/data/*.dta
 projects/irhythm-intro/
 
 .DS_Store
+
+_olist-panels/
