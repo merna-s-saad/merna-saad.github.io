@@ -52,6 +52,15 @@ html-math-method: mathjax
 .ol-skip-deep { background: #b8945a; color: #2c3e50; }
 .ol-skip-deep:hover { background:#a8854b; color:#2c3e50; }
 
+/* Link out to the live dashboard, in the same pill as the deep dive button */
+.ol-dash { margin: 1.5rem 0 0; }
+.ol-dash .ol-skip-anim { text-decoration: none; }
+.ol-dash-note {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.82rem; color: #6a7784;
+  margin: 8px 0 0;
+}
+
 /* Keep the prose at reading width even though the page is page-layout: full,
    so only the viewer breaks out wide. Title, deep-dive button and tagline share
    one centred 780px axis, the same axis .ol-blog (720px) is centred on. */
@@ -525,7 +534,7 @@ html-math-method: mathjax
       <button class="ol-ctrl-btn" id="ol-prev" disabled aria-label="Previous slide">
         <svg class="ol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
-      <span class="ol-counter" id="ol-counter">1 / 26</span>
+      <span class="ol-counter" id="ol-counter">1 / 25</span>
       <button class="ol-ctrl-btn" id="ol-next" aria-label="Next slide">
         <svg class="ol-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
@@ -561,23 +570,6 @@ window.olPanelFallback = function(el) {
   div.appendChild(nEl); div.appendChild(sEl); div.appendChild(hEl);
   slide.innerHTML = '';
   slide.appendChild(div);
-};
-
-// A video whose mp4 is not on disk yet degrades to its poster image, so the
-// slide still carries the artwork. Only if the poster is missing too does the
-// placeholder card take over.
-window.olVideoFallback = function(v) {
-  var slide = v && v.closest ? v.closest('.ol-slide') : null;
-  if (!slide) return;
-  var poster = v.getAttribute('poster');
-  if (!poster) { window.olPanelFallback(v); return; }
-  var img = document.createElement('img');
-  img.className = 'ol-panel-image';
-  img.src = poster;
-  img.alt = 'Panel ' + (slide.getAttribute('data-panel') || '');
-  img.setAttribute('onerror', 'olPanelFallback(this)');
-  slide.innerHTML = '';
-  slide.appendChild(img);
 };
 
 // One arbiter for every viewer on this page. The story viewer and the deck both
@@ -659,9 +651,7 @@ function initOlistTheater() {
 
   var panels = [
     { webp: 'olist-beat-01-arrives-friday.webp', mp4: 'olist-beat-01-arrives-friday.mp4', section: 'Cover',
-      note: "Hi everyone, we're AJ, Ruby and Merna. Every order on Olist comes with a date. This is a story about that date, and about what happens when it slips." },
-    { type: 'video', mp4: 'olist-beat-00-zoom.mp4', poster: 'olist-beat-02-the-olist-office.webp', section: 'Once upon a time',
-      note: "We start far away, and zoom into São Paulo, into Olist." },
+      note: "Hi everyone. Every order on Olist comes with a date. This is a story about that date, and about what happens when it slips." },
     { webp: 'olist-beat-02-the-olist-office.webp', mp4: 'olist-beat-02-the-olist-office.mp4', section: 'Once upon a time',
       note: "Once upon a time, in São Paulo, there was Olist: a marketplace that connects thousands of small Brazilian shops to buyers all over the country. And this is Rafael. He builds the dashboards everyone relies on." },
     { webp: 'olist-beat-03-the-promise-machine.webp', mp4: 'olist-beat-03-the-promise-machine.mp4', section: 'Once upon a time',
@@ -709,7 +699,7 @@ function initOlistTheater() {
     { webp: 'olist-beat-21-home-for-dinner.webp', mp4: 'olist-beat-21-home-for-dinner.mp4', section: 'And ever since',
       note: "The job rebuilds everything every Monday, and an alert watches São Paulo to Rio like a lighthouse. And Rafael? He makes it home for dinner." },
     { webp: 'olist-beat-22-thank-you.webp', mp4: 'olist-beat-22-thank-you.mp4', section: 'The end',
-      note: "Thank you! We're AJ, Ruby and Merna. We'd love to take your questions, or show you the live dashboard and Genie." }
+      note: "Thank you! We'd love to take your questions, or show you the live dashboard and Genie." }
   ];
 
   var sectionOrder = ['Cover','Once upon a time','Every day','Until one day','Because of that','Until finally','And ever since','The end'];
@@ -760,20 +750,15 @@ function initOlistTheater() {
     var loading = (n === 0) ? 'eager' : 'lazy';
     var open = '<div class="ol-slide" id="ol-slide-img" data-panel="' + (n + 1) + '" data-section="' + p.section + '">';
     var body;
-    if (p.type === 'video') {
-      // src on the element itself, not a child source, so the error event
-      // reaches the onerror handler and the placeholder can take over.
-      body =
-        '<video class="ol-panel-video" src="' + base + p.mp4 + '"' +
-        (p.poster ? ' poster="' + base + p.poster + '"' : '') +
-        ' muted playsinline autoplay preload="metadata" onerror="olVideoFallback(this)"></video>';
-    } else if (p.mp4) {
+    if (p.mp4) {
       // The panel's animated clip, with its still as the poster so there is
       // never a blank frame. Muted by default; sound only after the viewer
-      // asks for it.
+      // asks for it. It plays once and holds on its last frame: a video that
+      // has ended keeps showing that frame, it does not revert to the poster.
+      // Returning to the slide rebuilds the element, so it replays from zero.
       body =
         '<video class="ol-panel-video" src="' + base + p.mp4 + '" poster="' + base + p.webp + '"' +
-        ' autoplay loop playsinline preload="auto" muted onerror="olClipFallback(this)"></video>';
+        ' autoplay playsinline preload="auto" muted onerror="olClipFallback(this)"></video>';
     } else {
       // webp only, no png fallback: every browser that can run this viewer
       // decodes webp, and the pngs were 45 MB for no practical gain.
@@ -932,7 +917,14 @@ else { document.addEventListener('gsap-ready', initOlistTheater); }
 
 [This is the talk behind the story: the thirteen slides we presented for MGTA 457, rebuilt as animated web slides. Every number is the one our pipeline calculated in SQL.]{.ol-blog-lede}
 
-The deck runs on its own below. Click the arrows, or use the left and right arrow keys once it is the panel you are looking at. AJ, Ruby and Merna each take a turn.
+The deck runs on its own below. Click the arrows, or use the left and right arrow keys once it is the panel you are looking at.
+
+```{=html}
+<div class="ol-dash">
+  <a class="ol-skip-anim ol-skip-deep" href="https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1ebb303b61f57b2dfab909175da7b/published?o=7474659884819720" target="_blank" rel="noopener noreferrer">Open the live Databricks dashboard</a>
+  <p class="ol-dash-note">Requires access to the course Databricks workspace.</p>
+</div>
+```
 
 :::
 
@@ -941,7 +933,6 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
   <div class="od-head">
     <div class="od-headline">
       <h3 class="od-title" id="od-title"></h3>
-      <div class="od-meta"><span class="od-speaker" id="od-speaker"></span><span class="od-mins" id="od-mins"></span></div>
     </div>
     <div class="od-controls">
       <button class="od-btn" id="od-prev" disabled aria-label="Previous slide">
@@ -953,7 +944,17 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
       </button>
     </div>
   </div>
-  <div class="od-stage" id="od-stage"></div>
+  <div class="od-stage-wrap">
+    <button class="ol-fs-btn od-fs-btn" id="od-fs" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9V3h6"></path>
+        <path d="M21 9V3h-6"></path>
+        <path d="M3 15v6h6"></path>
+        <path d="M21 15v6h-6"></path>
+      </svg>
+    </button>
+    <div class="od-stage" id="od-stage"></div>
+  </div>
   <div class="od-dots" id="od-dots"></div>
   <div class="od-progress"><div class="od-progress-fill" id="od-progress"></div></div>
 </div>
@@ -980,9 +981,6 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
   font-weight: 600; font-size: 1.5rem; line-height: 1.25;
   color: #2c3e50; margin: 0 0 4px;
 }
-.od-meta { display: flex; align-items: center; gap: 10px; font-family: 'Source Sans 3', sans-serif; font-size: 0.82rem; }
-.od-speaker { background: #b8945a; color: #2c3e50; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
-.od-mins { color: #6a7784; }
 .od-controls { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .od-btn {
   background: #faf6ef; color: #2c3e50; border: 1px solid rgba(44,62,80,0.2);
@@ -994,10 +992,64 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
 .od-arrow { width: 18px; height: 18px; }
 .od-counter { font-family: 'Source Sans 3', sans-serif; font-size: .88rem; color: #2c3e50; min-width: 58px; text-align: center; }
 
+.od-stage-wrap { position: relative; }
+.od-fs-btn { top: 14px; right: 14px; }
 .od-stage {
   position: relative; width: 100%; aspect-ratio: 16 / 9;
   padding: 22px 26px; box-sizing: border-box; overflow: hidden;
 }
+
+/* Fullscreen. Same behaviour as the story viewer: the viewer becomes a dark
+   column, the chrome stays put, and the slide fills what is left. The slide is
+   a fixed 1280 x 720 design that is scaled by one factor, so text and charts
+   grow together and the aspect ratio is exact. */
+.od-viewer:fullscreen,
+.od-viewer:-webkit-full-screen {
+  width: 100vw; height: 100vh; max-width: none;
+  margin: 0; padding: 0; border-radius: 0;
+  background: #1c2c3a;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.od-viewer:fullscreen .od-head,
+.od-viewer:-webkit-full-screen .od-head {
+  flex: 0 0 auto; padding: 12px 20px; margin: 0;
+  background: rgba(28,44,58,0.95);
+  border-bottom: 1px solid rgba(184,148,90,0.25);
+}
+.od-viewer:fullscreen .od-title,
+.od-viewer:-webkit-full-screen .od-title { color: #faf6ef; }
+.od-viewer:fullscreen .od-counter,
+.od-viewer:-webkit-full-screen .od-counter { color: #faf6ef; }
+.od-viewer:fullscreen .od-btn,
+.od-viewer:-webkit-full-screen .od-btn {
+  background: rgba(250,246,239,0.92); color: #2c3e50; border-color: rgba(184,148,90,0.4);
+}
+.od-viewer:fullscreen .od-stage-wrap,
+.od-viewer:-webkit-full-screen .od-stage-wrap {
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+}
+.od-viewer:fullscreen .od-stage,
+.od-viewer:-webkit-full-screen .od-stage {
+  aspect-ratio: auto; width: 100%; height: 100%; padding: 0;
+}
+/* The scene becomes a fixed design box, centred and scaled as one piece. */
+.od-viewer:fullscreen .od-scene,
+.od-viewer:-webkit-full-screen .od-scene {
+  inset: auto; position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  padding: 34px 40px; box-sizing: border-box;
+  transform: translate(-50%, -50%) scale(var(--od-scale, 1));
+  transform-origin: 50% 50%;
+  background: #faf6ef; border-radius: 10px;
+}
+.od-viewer:fullscreen .od-dots,
+.od-viewer:-webkit-full-screen .od-dots {
+  flex: 0 0 auto; background: rgba(28,44,58,0.95); padding: 10px 6px;
+}
+.od-viewer:fullscreen .od-dot,
+.od-viewer:-webkit-full-screen .od-dot { border-color: rgba(184,148,90,0.6); }
+.od-viewer:fullscreen .od-progress,
+.od-viewer:-webkit-full-screen .od-progress { flex: 0 0 auto; margin: 0; border-radius: 0; }
 .od-scene { position: absolute; inset: 22px 26px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
 .od-scene.fading { opacity: 0; transition: opacity 180ms ease; }
 
@@ -1125,8 +1177,6 @@ function initOlistDeck() {
   if (!viewer) return;
   var stage = document.getElementById('od-stage');
   var titleEl = document.getElementById('od-title');
-  var speakerEl = document.getElementById('od-speaker');
-  var minsEl = document.getElementById('od-mins');
   var counterEl = document.getElementById('od-counter');
   var prevBtn = document.getElementById('od-prev');
   var nextBtn = document.getElementById('od-next');
@@ -1260,7 +1310,7 @@ function initOlistDeck() {
   // ---- the thirteen slides -------------------------------------------------
   var SLIDES = [
     // 1
-    { title: 'Where Olist breaks its delivery promise, and what to fix first', speaker: 'AJ', mins: '0.75 min',
+    { title: 'Where Olist breaks its delivery promise, and what to fix first',
       html: function () {
         return '<p class="od-lead od-r">Every Olist customer sees a promised delivery date at checkout. We asked three questions.</p>' +
           '<div class="od-cards">' +
@@ -1273,7 +1323,7 @@ function initOlistDeck() {
       play: function (r) { riseIn(r, '.od-r', .1, .14); } },
 
     // 2
-    { title: 'One promise, three datasets', speaker: 'AJ', mins: '0.75 min',
+    { title: 'One promise, three datasets',
       html: function () {
         return '<div class="od-cards">' +
           '<div class="od-card od-r"><span class="od-owner">Kaggle</span><h4>Olist marketplace</h4><p>About one hundred thousand orders, 2016 to 2018.</p></div>' +
@@ -1290,7 +1340,7 @@ function initOlistDeck() {
       play: function (r) { riseIn(r, '.od-r', .05, .12); riseIn(r, '.od-kpi', .35, .1); runCounters(r, .5); } },
 
     // 3
-    { title: 'From 13 files to three dashboards', speaker: 'Ruby', mins: '1.25 min',
+    { title: 'From 13 files to three dashboards',
       html: function () {
         var cols = [
           { h: 'Sources', c: '#5d7a8a', n: [['Olist marketplace', '9 CSV, Kaggle'], ['Olist funnel', '2 CSV, Kaggle'], ['IBGE', '2 JSON, public API']] },
@@ -1316,7 +1366,7 @@ function initOlistDeck() {
       } },
 
     // 4
-    { title: 'Four traps the data set for us', speaker: 'Ruby', mins: '1.25 min',
+    { title: 'Four traps the data set for us',
       html: function () {
         return '<p class="od-lead od-r">Four problems would have changed our answer.</p>' +
           '<div class="od-cards">' +
@@ -1335,7 +1385,7 @@ function initOlistDeck() {
       } },
 
     // 5
-    { title: 'Broken promises draw a third of the bad reviews', speaker: 'Merna', mins: '1.75 min',
+    { title: 'Broken promises draw a third of the bad reviews',
       html: function () {
         var kept = C.muteSolid, broke = C.terra;
         var left = vbars({
@@ -1381,7 +1431,7 @@ function initOlistDeck() {
       } },
 
     // 6
-    { title: 'One route breaks more promises than the next nine together', speaker: 'AJ', mins: '1.5 min',
+    { title: 'One route breaks more promises than the next nine together',
       html: function () {
         var rows = [
           [1, 'SP to RJ', '8,071', '17.1', '678', 'Both', 1],
@@ -1432,7 +1482,7 @@ function initOlistDeck() {
       } },
 
     // 7
-    { title: 'Two kinds of fix, and a promise 3 days later is not one', speaker: 'AJ', mins: '1.5 min',
+    { title: 'Two kinds of fix, and a promise 3 days later is not one',
       html: function () {
         // monthly series, Jan 2017 to Aug 2018, three drawn lines plus faint others
         var W = 700, H = 250, padL = 42, padB = 44, padT = 16, padR = 10;
@@ -1492,7 +1542,7 @@ function initOlistDeck() {
       } },
 
     // 8
-    { title: 'Rio: high demand, few sellers per resident', speaker: 'Merna', mins: '1.5 min',
+    { title: 'Rio: high demand, few sellers per resident',
       html: function () {
         var W = 640, H = 270, padL = 44, padB = 48, padT = 16, padR = 12;
         var dots = [[4.5, 5.2], [6, 4.8], [7, 5.5], [8, 11.5], [9, 20.2], [9.5, 13.5], [10, 16.8], [10.5, 17.2], [11, 18.6], [12, 12.8], [13, 14.2], [8.5, 22.5], [6.5, 19.6], [17, 14.8], [20, 7.9], [22, 9.2], [25, 8.6], [31, 5.4], [34, 7.9], [38, 12.2], [39, 10.1], [43, 5.1], [57, 8.3], [71.7, 5.6]];
@@ -1551,7 +1601,7 @@ function initOlistDeck() {
       } },
 
     // 9
-    { title: 'Can we trust it? Every check is on the dashboard', speaker: 'Ruby', mins: '1.25 min',
+    { title: 'Can we trust it? Every check is on the dashboard',
       html: function () {
         var checks = [
           ['orders: raw = silver + quarantine', 'raw 99,441, silver 99,441, quarantine 0'],
@@ -1594,7 +1644,7 @@ function initOlistDeck() {
       } },
 
     // 10
-    { title: 'A pipeline Olist could run every week', speaker: 'Ruby', mins: '1.0 min',
+    { title: 'A pipeline Olist could run every week',
       html: function () {
         var steps = ['Silver', 'Gold', '24 checks', 'Gate', 'Dashboards'];
         var W = 640, H = 200, cx = 86, gap = (W - 120) / (steps.length - 1);
@@ -1634,7 +1684,7 @@ function initOlistDeck() {
       } },
 
     // 11
-    { title: 'Ask Olist: plain-English questions, tested answers', speaker: 'Merna', mins: '0.5 min',
+    { title: 'Ask Olist: plain-English questions, tested answers',
       html: function () {
         return '<p class="od-lead od-r">Managers will have questions we did not chart. Ask Olist, our Genie space, answers them in plain English from the same metric view as the dashboards, and shows the SQL it ran.</p>' +
           '<div class="od-ask" id="od-typed"></div>' +
@@ -1661,7 +1711,7 @@ function initOlistDeck() {
       } },
 
     // 12
-    { title: 'What Olist should do next', speaker: 'AJ', mins: '1.0 min',
+    { title: 'What Olist should do next',
       html: function () {
         return '<p class="od-lead od-r">Three actions, one per reader.</p>' +
           '<div class="od-cards">' +
@@ -1676,7 +1726,7 @@ function initOlistDeck() {
       } },
 
     // 13
-    { title: 'What the data cannot tell us', speaker: 'Merna', mins: '0.75 min',
+    { title: 'What the data cannot tell us',
       html: function () {
         return '<p class="od-lead od-r">Four limits.</p>' +
           '<div class="od-cards">' +
@@ -1711,6 +1761,7 @@ function initOlistDeck() {
     var root = stage.querySelector('#od-scene');
     if (hasGsap) gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .3, ease: 'power2.out' });
     if (s.play) s.play(root);
+    fitScene();
   }
 
   function goTo(n) {
@@ -1718,8 +1769,6 @@ function initOlistDeck() {
     current = n;
     var s = SLIDES[n];
     titleEl.textContent = s.title;
-    speakerEl.textContent = s.speaker;
-    minsEl.textContent = s.mins;
     counterEl.textContent = (n + 1) + ' / ' + SLIDES.length;
     prevBtn.disabled = (n === 0);
     nextBtn.disabled = (n === SLIDES.length - 1);
@@ -1738,12 +1787,45 @@ function initOlistDeck() {
     goTo(current + 1);
   });
 
+  // Fullscreen, same shape as the story viewer: one isFullscreen test, one
+  // toggle, the button and the F key both call it, Esc is the browser's own.
+  var fsBtn = document.getElementById('od-fs');
+  function isFullscreen() {
+    return document.fullscreenElement === viewer || document.webkitFullscreenElement === viewer;
+  }
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      if (viewer.requestFullscreen) viewer.requestFullscreen();
+      else if (viewer.webkitRequestFullscreen) viewer.webkitRequestFullscreen();
+    }
+  }
+  if (fsBtn) fsBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleFullscreen(); });
+
+  // The slide is a fixed 1280 x 720 design. One scale factor, the smaller of
+  // the two axes, keeps its aspect ratio exact while filling the screen.
+  var DESIGN_W = 1280, DESIGN_H = 720;
+  function fitScene() {
+    if (!isFullscreen()) { viewer.style.removeProperty('--od-scale'); return; }
+    var wrap = viewer.querySelector('.od-stage-wrap');
+    if (!wrap) return;
+    var r = wrap.getBoundingClientRect();
+    var k = Math.min(r.width / DESIGN_W, r.height / DESIGN_H);
+    if (k > 0) viewer.style.setProperty('--od-scale', k.toFixed(4));
+  }
+  document.addEventListener('fullscreenchange', fitScene);
+  document.addEventListener('webkitfullscreenchange', fitScene);
+  window.addEventListener('resize', fitScene);
+
   window.olKeys.register({
     el: viewer,
-    isFull: function () { return false; },
+    isFull: isFullscreen,
     onKey: function (e) {
       if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
       else if (e.key === 'ArrowLeft') { goTo(current - 1); e.preventDefault(); }
+      else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
     }
   });
 
