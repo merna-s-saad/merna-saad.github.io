@@ -34,7 +34,7 @@ toc: false
 </style>
 <div class="projects-grid">
   <a href="olist/" style="display: block; max-width: 300px; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(44,62,80,0.08); transition: transform 0.3s ease; text-decoration: none;" title="Arrives Friday">
-    <img src="../assets/olist-beat-01-arrives-friday.webp" alt="Arrives Friday: a watercolor story about a delivery promise, a broken parcel tag, and the data pipeline that fixed it." loading="lazy" style="width: 100%; height: auto; display: block;" />
+    <img src="../assets/olist-cover.webp" alt="Broken Promises: what does a late parcel cost Olist?" loading="lazy" style="width: 100%; height: auto; display: block;" />
   </a>
   <a href="variable-importance/" style="display: block; max-width: 300px; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(44,62,80,0.08); transition: transform 0.3s ease; text-decoration: none;" title="Variable Importance: six ways to measure what drives satisfaction">
     <img src="../assets/variable_importance.png" alt="Variable Importance: six ways to measure which customer perceptions drive satisfaction." loading="lazy" style="width: 100%; height: auto; display: block;" />

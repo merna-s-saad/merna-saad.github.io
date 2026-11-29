@@ -201,6 +201,25 @@ ul.task-list li input[type="checkbox"] {
 /* Link out to the live dashboard, in the same pill as the deep dive button */
 .ol-dash { margin: 1.5rem 0 0; }
 .ol-dash .ol-skip-anim { text-decoration: none; }
+
+/* This button lives inside .ol-blog, where `.ol-blog a` (0,1,1) outranks
+   `.ol-skip-deep` (0,1,0) and painted the label #b8945a on a #b8945a pill:
+   1.00:1, invisible. Scoping to .ol-dash gives 0,3,1 so the ink wins back,
+   and #1c2c3a lifts contrast to 5.05:1, past AA. The top-nav deep dive button
+   has no .ol-dash ancestor, so it is untouched. */
+.ol-blog .ol-dash a.ol-skip-deep,
+.ol-blog .ol-dash a.ol-skip-deep:hover,
+.ol-blog .ol-dash a.ol-skip-deep:focus-visible {
+  color: #1c2c3a;
+  text-decoration: none;
+}
+/* .ol-skip-deep:hover darkens the pill to #a8854b, which drops #1c2c3a to
+   4.16:1 and back under AA. Hold the resting brass so the hover state stays at
+   5.05:1; the lift from .ol-skip-anim:hover still gives the feedback. */
+.ol-blog .ol-dash a.ol-skip-deep:hover,
+.ol-blog .ol-dash a.ol-skip-deep:focus-visible {
+  background: #b8945a;
+}
 .ol-dash-note {
   font-family: 'Source Sans 3', sans-serif;
   font-size: 0.82rem; color: #6a7784;
