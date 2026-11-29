@@ -28,7 +28,7 @@ html-math-method: mathjax
 
 <style>
 /* ===== Olist story page (scoped) ===== */
-.ol-intro { text-align:center; max-width:780px; margin:1.5rem auto 0; padding:0 1rem; }
+.ol-intro { text-align:center; max-width:780px; margin:0.5rem auto 0; padding:0 1rem; }
 .ol-intro p { font-family:'Playfair Display', Georgia, serif; font-style:italic; color:#2c3e50; font-size:1.1rem; line-height:1.6; margin:0; }
 
 /* Floating nav button (top of page) */
@@ -36,7 +36,7 @@ html-math-method: mathjax
   display: flex; flex-wrap: wrap; gap: 8px;
   justify-content: center;
   max-width: 780px;
-  margin: 12px auto 0;
+  margin: 6px auto 0;
 }
 .ol-skip-anim {
   display: inline-flex; align-items: center; gap: 6px;
@@ -60,35 +60,30 @@ html-math-method: mathjax
   margin-left: auto;
   margin-right: auto;
   text-align: center;
+  /* Tighten the run-up to the viewer: Quarto's default title block spends a lot
+     of vertical space before the story starts. */
+  margin-top: 0;
+  margin-bottom: 0.2rem;
+  padding-bottom: 0;
 }
-#title-block-header.quarto-title-block .title { text-align: center; }
+#title-block-header.quarto-title-block .title {
+  text-align: center;
+  margin-bottom: 0.2rem;
+}
 
 /* Slideshow viewer
 
-   Sizing: the viewer wants to be as wide as the window allows (92vw), but it is
-   capped by height so the 16:9 stage, the notes bar and the chapter pills all
-   land above the fold. Width that exactly fills the remaining height is
-   (available height) * 16/9, plus the viewer's own 12px side padding.
-   Whichever of the two is smaller wins, so neither axis ever overflows. */
+   Sizing copied verbatim from .cl-viewer on projects/clusters/: fill
+   main.content.column-page, which page-layout: full already makes wide. No vw
+   width, no negative-margin breakout and no height cap, because none of those
+   are needed. Class names stay ol- prefixed so the two pages cannot collide.
+   Only the top margin differs (0.75rem vs 1.25rem), to keep the tighter run-up
+   to the viewer. */
 .ol-viewer {
-  /* Static fallback only. fitStage() measures the real navbar, title block and
-     chrome on load and resize and overwrites --ol-stage-max-h inline. These
-     numbers are deliberately conservative so a no-JS render still fits. */
-  --ol-header-h: 260px;  /* navbar + title block + button + intro line */
-  --ol-chrome-h: 150px;  /* notes row + controls + pills row + progress + padding */
-  --ol-stage-max-h: calc(100vh - var(--ol-header-h) - var(--ol-chrome-h));
-  /* max(480px, ...) stops a short or landscape-phone window from collapsing the
-     stage to a stamp; 92vw still caps it so it never overflows sideways. */
-  --ol-viewer-w: min(92vw, max(480px, calc(var(--ol-stage-max-h) * 16 / 9 + 24px)));
-
   position: relative;
-  width: var(--ol-viewer-w);
-  max-width: 92vw;
-  /* Break out of main.content's column without touching Quarto's grid: shift
-     left by half the overflow so the viewer stays centred on the page axis. */
-  margin: 1.25rem auto 0;
-  margin-left: calc(50% - var(--ol-viewer-w) / 2);
-  margin-right: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0.75rem auto 0;
   background: #faf6ef;
   border-radius: 14px;
   box-shadow: 0 10px 38px rgba(44,62,80,0.10);
@@ -111,10 +106,7 @@ html-math-method: mathjax
   background: #faf6ef;
   border-radius: 10px;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  /* Safety net: if the width cap is ever out-sized by a short window, clamp the
-     stage height here. object-fit: contain letterboxes rather than crops. */
-  max-height: var(--ol-stage-max-h);
+  aspect-ratio: 16 / 9;  /* image fills the viewer width, height follows */
   display: flex; align-items: center; justify-content: center;
   overflow: visible;
 }
@@ -189,7 +181,7 @@ html-math-method: mathjax
   flex: 1 1 auto;
   min-height: 0;
   height: auto;
-  max-height: none;  /* fullscreen owns the height; drop the in-page cap */
+  max-height: none;  /* fullscreen sizes the stage by its flex row, not 16:9 */
   border-radius: 0;
   background: #1c2c3a;
 }
@@ -224,7 +216,10 @@ html-math-method: mathjax
   background: rgba(44,62,80,0.55);
   color: #faf6ef;
   border: 1px solid rgba(184,148,90,0.4);
-  max-height: 56px;
+  /* Fullscreen is height-constrained, so cap the note here and let it scroll
+     rather than push the image off screen. */
+  max-height: 20vh;
+  overflow-y: auto;
   font-size: 14px;
   padding: 8px 44px 8px 18px;
 }
@@ -294,7 +289,16 @@ html-math-method: mathjax
 .ol-fs-btn:hover { background:#2c3e50; transform: scale(1.05); }
 .ol-fs-btn svg { display: block; }
 
+/* Unmute sits beside fullscreen. Clips are muted until asked otherwise. */
+.ol-sound-btn { right: 60px; }
+.ol-sound-btn.on { background: #b8945a; color: #2c3e50; border-color: rgba(44,62,80,0.3); }
+.ol-sound-btn.on:hover { background: #a8854b; }
+
 /* Chrome row: notes pill on the left + controls cluster on the right (single row below the image) */
+/* Notes row: the note takes the full remaining width of the viewer and the
+   prev / counter / next cluster sits at its right-hand end. The old version
+   capped the note at 60px and hid the overflow, which cut long notes
+   mid-sentence; it now grows to fit whatever the panel says. */
 .ol-chrome-row {
   display: flex;
   align-items: center;
@@ -311,13 +315,11 @@ html-math-method: mathjax
   background: #f5efe0;
   color: #2c3e50;
   border: 1px solid rgba(184, 148, 90, 0.4);
-  border-radius: 999px;
-  padding: 10px 44px 10px 18px;
+  border-radius: 18px;
+  padding: 11px 46px 11px 20px;
   font-family:'Source Sans 3', sans-serif;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  max-height: 60px;
-  overflow: hidden;
   box-shadow: 0 4px 12px rgba(44,62,80,0.06);
 }
 .ol-notes.hidden { display: none; }
@@ -410,20 +412,13 @@ html-math-method: mathjax
 }
 
 @media (max-width: 720px) {
-  /* Phones: the window is the constraint, not the height budget. Sit flush in
-     the content column and let the stage take its natural 16:9. */
-  .ol-viewer {
-    --ol-header-h: 120px;
-    width: 100%;
-    max-width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-    padding: 14px 12px 0;
-  }
-  .ol-viewer-stage { max-height: none; }
+  /* Phones: sit flush in the content column and let the stage take its natural
+     16:9. The notes row stacks above the controls instead of sharing a line. */
+  .ol-viewer { padding: 14px 12px 0; }
   #title-block-header.quarto-title-block { max-width: 100%; }
   .ol-chrome-row { gap: 10px; padding: 0 6px; flex-wrap: wrap; }
-  .ol-notes { font-size: 13px; padding: 9px 38px 9px 16px; max-height: 72px; }
+  .ol-notes { flex: 1 1 100%; font-size: 13px; padding: 9px 38px 9px 16px; }
+  .ol-controls { flex: 1 1 100%; justify-content: center; }
   .ol-section-btn { padding: 5px 10px; }
   .ol-section-label { font-size: 11.5px; }
 }
@@ -515,6 +510,7 @@ html-math-method: mathjax
       <path d="M21 15v6h-6"></path>
     </svg>
   </button>
+  <button class="ol-fs-btn ol-sound-btn" id="ol-sound" aria-label="Unmute" title="Unmute (M)"></button>
   <div class="ol-viewer-stage" id="ol-stage">
     <div style="text-align:center;padding:40px;color:#5a5a5a;font-style:italic;">Loading story&hellip;</div>
   </div>
@@ -584,6 +580,60 @@ window.olVideoFallback = function(v) {
   slide.appendChild(img);
 };
 
+// One arbiter for every viewer on this page. The story viewer and the deck both
+// want the arrow keys, so exactly one of them answers: a viewer in fullscreen
+// always wins, otherwise the one last clicked while it is still on screen,
+// otherwise whichever shows the most pixels. Defined here, in the first script
+// block, so it exists no matter which viewer initialises first.
+window.olKeys = window.olKeys || (function () {
+  var viewers = [], last = null;
+  function visible(el) {
+    var r = el.getBoundingClientRect();
+    var h = Math.min(r.bottom, window.innerHeight || 0) - Math.max(r.top, 0);
+    return h > 0 ? h : 0;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!viewers.length) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var pick = null, i;
+    for (i = 0; i < viewers.length; i++) if (viewers[i].isFull && viewers[i].isFull()) { pick = viewers[i]; break; }
+    if (!pick && last && visible(last.el) > 0) pick = last;
+    if (!pick) {
+      var best = 0;
+      for (i = 0; i < viewers.length; i++) {
+        var a = visible(viewers[i].el);
+        if (a > best) { best = a; pick = viewers[i]; }
+      }
+    }
+    if (pick) pick.onKey(e);
+  });
+  return {
+    register: function (v) {
+      viewers.push(v);
+      v.el.addEventListener('mousedown', function () { last = v; });
+      v.el.addEventListener('focusin', function () { last = v; });
+    }
+  };
+})();
+
+// A clip that will not load falls back to its poster still, and only then to
+// the placeholder card.
+window.olClipFallback = function (v) {
+  var slide = v && v.closest ? v.closest('.ol-slide') : null;
+  if (!slide) return;
+  var poster = v.getAttribute('poster');
+  if (!poster) { window.olPanelFallback(v); return; }
+  var img = document.createElement('img');
+  img.className = 'ol-panel-image';
+  img.src = poster;
+  img.alt = 'Panel ' + (slide.getAttribute('data-panel') || '');
+  img.setAttribute('onerror', 'olPanelFallback(this)');
+  slide.innerHTML = '';
+  slide.appendChild(img);
+  slide.style.opacity = 1;
+};
+
 function initOlistTheater() {
   var hasGsap = typeof gsap !== 'undefined';
   var viewer = document.getElementById('ol-viewer');
@@ -602,59 +652,63 @@ function initOlistTheater() {
   var notesVisible = true;
   var preloaded = {};
   var base = '../../assets/';
+  // Clips start muted so they can autoplay at all. Sound is opt in, and the
+  // click on the button is the gesture the browser needs to allow it.
+  var soundOn = false;
+  var soundBtn = document.getElementById('ol-sound');
 
   var panels = [
-    { webp: 'olist-beat-01-arrives-friday.webp', section: 'Cover',
+    { webp: 'olist-beat-01-arrives-friday.webp', mp4: 'olist-beat-01-arrives-friday.mp4', section: 'Cover',
       note: "Hi everyone, we're AJ, Ruby and Merna. Every order on Olist comes with a date. This is a story about that date, and about what happens when it slips." },
     { type: 'video', mp4: 'olist-beat-00-zoom.mp4', poster: 'olist-beat-02-the-olist-office.webp', section: 'Once upon a time',
       note: "We start far away, and zoom into São Paulo, into Olist." },
-    { webp: 'olist-beat-02-the-olist-office.webp', section: 'Once upon a time',
+    { webp: 'olist-beat-02-the-olist-office.webp', mp4: 'olist-beat-02-the-olist-office.mp4', section: 'Once upon a time',
       note: "Once upon a time, in São Paulo, there was Olist: a marketplace that connects thousands of small Brazilian shops to buyers all over the country. And this is Rafael. He builds the dashboards everyone relies on." },
-    { webp: 'olist-beat-03-the-promise-machine.webp', section: 'Once upon a time',
+    { webp: 'olist-beat-03-the-promise-machine.webp', mp4: 'olist-beat-03-the-promise-machine.mp4', section: 'Once upon a time',
       note: "Every order comes with a promise: a date. When the date holds, everyone's happy. Rafael's job is to show leadership how well those promises are kept." },
-    { webp: 'olist-beat-04-rafael-s-nights.webp', section: 'Every day',
+    { webp: 'olist-beat-04-rafael-s-nights.webp', mp4: 'olist-beat-04-rafael-s-nights.mp4', section: 'Every day',
       note: "Every day, the same routine. Thirteen raw files: orders, reviews, sellers, payments. Every night Rafael stitches them together by hand, and every night dinner at home happens without him." },
-    { webp: 'olist-beat-05-meet-ana.webp', section: 'Every day',
+    { webp: 'olist-beat-05-meet-ana.webp', mp4: 'olist-beat-05-meet-ana.mp4', section: 'Every day',
       note: "Meanwhile in Rio, Ana orders a lamp for her mom's birthday on Saturday. The site promises Friday. Perfect." },
-    { webp: 'olist-beat-06-friday.webp', section: 'Until one day',
+    { webp: 'olist-beat-06-friday.webp', mp4: 'olist-beat-06-friday.mp4', section: 'Until one day',
       note: "Until one day, Friday came, and the parcel didn't." },
-    { webp: 'olist-beat-07-one-star.webp', section: 'Until one day',
+    { webp: 'olist-beat-07-one-star.webp', mp4: 'olist-beat-07-one-star.mp4', section: 'Until one day',
       note: "The party happens without the gift. Ana leaves one star before the parcel even shows up. She's not alone: 70% of late parcels are reviewed before they arrive, at an average of 1.65 stars." },
-    { webp: 'olist-beat-08-the-storm-of-stars.webp', section: 'Until one day',
+    { webp: 'olist-beat-08-the-storm-of-stars.webp', mp4: 'olist-beat-08-the-storm-of-stars.mp4', section: 'Until one day',
       note: "Ana's review is one of thousands. Broken promises are only 8.6% of orders, but they draw 36.7% of all the one and two star reviews. And that lands on the CEO's desk." },
-    { webp: 'olist-beat-09-which-one-is-true.webp', section: 'Until one day',
+    { webp: 'olist-beat-09-which-one-is-true.webp', mp4: 'olist-beat-09-which-one-is-true.mp4', section: 'Until one day',
       note: "Then the meeting. Two teams bring two different late rates, built from the same messy files. Beatriz asks the simplest question: which one is true? And Rafael doesn't know." },
-    { webp: 'olist-beat-10-rock-bottom.webp', section: 'Until one day',
+    { webp: 'olist-beat-10-rock-bottom.webp', mp4: 'olist-beat-10-rock-bottom.mp4', section: 'Until one day',
       note: "That night Rafael realizes the problem isn't the charts. It's that nobody can trust the data underneath them, including him." },
-    { webp: 'olist-beat-11-start-digging.webp', section: 'Because of that',
+    { webp: 'olist-beat-11-start-digging.webp', mp4: 'olist-beat-11-start-digging.mp4', section: 'Because of that',
       note: "Because of that, he stops patching spreadsheets and goes to the source. He builds a pipeline in Databricks, in three layers: Bronze, Silver and Gold." },
-    { webp: 'olist-beat-12-bronze-the-mine.webp', section: 'Because of that',
+    { webp: 'olist-beat-12-bronze-the-mine.webp', mp4: 'olist-beat-12-bronze-the-mine.mp4', section: 'Because of that',
       note: "Bronze is the mine. All 13 files go in exactly as delivered, every column as text, checked against the original sources. Nothing is changed and nothing is thrown away." },
-    { webp: 'olist-beat-13-silver-the-river.webp', section: 'Because of that',
+    { webp: 'olist-beat-13-silver-the-river.webp', mp4: 'olist-beat-13-silver-the-river.mp4', section: 'Because of that',
       note: "Silver is the river. 31 cleaning rules pan out the mud, and rows we can't trust go into a quarantine cart. And there were traps: promise dates with no time of day, a join that turns 99 thousand rows into 15 million, orders with two reviews, and deliveries that stop being recorded after August 2018." },
-    { webp: 'olist-beat-14-gold-the-forge.webp', section: 'Because of that',
+    { webp: 'olist-beat-14-gold-the-forge.webp', mp4: 'olist-beat-14-gold-the-forge.mp4', section: 'Because of that',
       note: "Gold is the forge. The clean data becomes a star schema: one fact table per order and per item, with dimensions around it. Every weekly build runs 24 checks. If even one fails, nothing gets published." },
-    { webp: 'olist-beat-14b-the-journey.webp', section: 'Because of that',
+    { webp: 'olist-beat-14b-the-journey.webp', mp4: 'olist-beat-14b-the-journey.mp4', section: 'Because of that',
       note: "Here's the whole journey in one picture. Bronze keeps the raw data exactly as delivered. Silver cleans it and sets aside what we can't trust. Gold makes it ready to answer questions. Every dashboard and every Genie answer starts from Gold." },
-    { webp: 'olist-beat-14c-the-real-pipeline.webp', section: 'Because of that',
+    { webp: 'olist-beat-14c-the-real-pipeline.webp', mp4: 'olist-beat-14c-the-real-pipeline.mp4', section: 'Because of that',
       note: "And here's what it really looks like in Databricks. Thirteen raw files land in Bronze. Silver applies 31 cleaning rules and quarantines what we can't trust. Gold is the star schema, checked by 24 tests on every weekly build. The dashboards and Genie read only from Gold." },
     { webp: 'olist-beat-14d-our-pipeline-in-10-steps.webp', section: 'Because of that',
       note: "Here's the whole pipeline in ten steps. We ingest 13 files and keep them as Bronze tables. We profile every problem, apply 31 cleaning rules, and quarantine what we can't trust. Gold is the star schema, gated by 24 checks. Then come the dashboards and Genie, and every Monday a job rebuilds everything and an alert watches São Paulo to Rio." },
-    { webp: 'olist-beat-15-the-easy-fix-that-isn-t.webp', section: 'Because of that',
+    { webp: 'olist-beat-15-the-easy-fix-that-isn-t.webp', mp4: 'olist-beat-15-the-easy-fix-that-isn-t.mp4', section: 'Because of that',
       note: "His first idea: just promise three days later. It only takes the broken rate from 8.6 to 6.6 percent. The real problem was somewhere specific." },
-    { webp: 'olist-beat-16-the-map-lights-up.webp', section: 'Because of that',
+    { webp: 'olist-beat-16-the-map-lights-up.webp', mp4: 'olist-beat-16-the-map-lights-up.mp4', section: 'Because of that',
       note: "With data he could trust, the answer jumped out. São Paulo to Rio breaks 17.1% of its promises: 678 more than the national rate predicts, more than the next nine routes combined." },
-    { webp: 'olist-beat-17-why-rio.webp', section: 'Because of that',
+    { webp: 'olist-beat-17-why-rio.webp', mp4: 'olist-beat-17-why-rio.mp4', section: 'Because of that',
       note: "Why Rio? Rio has very few local sellers per resident, so 91.5% of its orders come from another state, mostly São Paulo. A parcel from São Paulo takes about 13 days. From a Rio seller, about 5." },
-    { webp: 'olist-beat-18-one-truth.webp', section: 'Until finally',
+    { webp: 'olist-beat-18-one-truth.webp', mp4: 'olist-beat-18-one-truth.mp4', section: 'Until finally',
       note: "Until finally, the same boardroom, but this time there's one number. The dashboards show it, and Beatriz doesn't even need Rafael: she asks Genie in plain English and gets the answer, with the SQL behind it." },
-    { webp: 'olist-beat-19-three-fixes.webp', section: 'Until finally',
+    { webp: 'olist-beat-19-three-fixes.webp', mp4: 'olist-beat-19-three-fixes.mp4', section: 'Until finally',
       note: "Three fixes, one per team. Customer Experience: warn customers about a delay before the review survey. Logistics: fix São Paulo to Rio first and book capacity before the busy months. Seller Acquisition: pilot recruiting local sellers in Rio." },
-    { webp: 'olist-beat-20-friday-means-friday.webp', section: 'And ever since',
+    { webp: 'olist-beat-20-friday-means-friday.webp', mp4: 'olist-beat-20-friday-means-friday.mp4', section: 'And ever since',
       note: "And ever since, when Olist says Friday, it means Friday." },
-    { webp: 'olist-beat-21-home-for-dinner.webp', section: 'And ever since',
+    { webp: 'olist-beat-21-home-for-dinner.webp', mp4: 'olist-beat-21-home-for-dinner.mp4', section: 'And ever since',
       note: "The job rebuilds everything every Monday, and an alert watches São Paulo to Rio like a lighthouse. And Rafael? He makes it home for dinner." },
-    { webp: 'olist-beat-22-thank-you.webp', section: 'The end',
+    { webp: 'olist-beat-22-thank-you.webp', mp4: 'olist-beat-22-thank-you.mp4', section: 'The end',
       note: "Thank you! We're AJ, Ruby and Merna. We'd love to take your questions, or show you the live dashboard and Genie." }
   ];
 
@@ -713,6 +767,13 @@ function initOlistTheater() {
         '<video class="ol-panel-video" src="' + base + p.mp4 + '"' +
         (p.poster ? ' poster="' + base + p.poster + '"' : '') +
         ' muted playsinline autoplay preload="metadata" onerror="olVideoFallback(this)"></video>';
+    } else if (p.mp4) {
+      // The panel's animated clip, with its still as the poster so there is
+      // never a blank frame. Muted by default; sound only after the viewer
+      // asks for it.
+      body =
+        '<video class="ol-panel-video" src="' + base + p.mp4 + '" poster="' + base + p.webp + '"' +
+        ' autoplay loop playsinline preload="auto" muted onerror="olClipFallback(this)"></video>';
     } else {
       // webp only, no png fallback: every browser that can run this viewer
       // decodes webp, and the pngs were 45 MB for no practical gain.
@@ -720,17 +781,29 @@ function initOlistTheater() {
         '<img class="ol-panel-image" src="' + base + p.webp + '" alt="Panel ' + (n + 1) + '" loading="' + loading + '" onerror="olPanelFallback(this)" />';
     }
     stage.innerHTML = open + body + '</div>';
-    if (p.type === 'video') {
-      var v = stage.querySelector('video');
-      if (v) {
-        v.muted = true;
-        var played = v.play();
-        if (played && played.catch) played.catch(function() {});
-      }
+    var slide = stage.querySelector('.ol-slide');
+    var vid = stage.querySelector('video');
+    if (vid) {
+      vid.muted = !soundOn;
+      vid.volume = 1;
+      var played = vid.play();
+      if (played && played.catch) played.catch(function() {});
     }
-    if (hasGsap) {
-      gsap.fromTo(stage.querySelector('.ol-slide'),
-        { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' });
+    // Hold the slide hidden until the clip is actually running, then fade it
+    // in, so a slow clip never shows as a flash of empty stage.
+    if (vid && hasGsap) {
+      slide.style.opacity = 0;
+      var shown = false;
+      var reveal = function() {
+        if (shown) return;
+        shown = true;
+        gsap.to(slide, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+      };
+      vid.addEventListener('playing', reveal, { once: true });
+      vid.addEventListener('loadeddata', reveal, { once: true });
+      setTimeout(reveal, 1200);
+    } else if (hasGsap) {
+      gsap.fromTo(slide, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' });
     }
   }
 
@@ -811,71 +884,42 @@ function initOlistTheater() {
   }
   fsBtn.addEventListener('click', toggleFullscreen);
 
-  document.addEventListener('keydown', function(e) {
-    var rect = viewer.getBoundingClientRect();
-    var inView = rect.top < window.innerHeight && rect.bottom > 0;
-    if (!inView && !isFullscreen()) return;
-    if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft') { goTo(current - 1); e.preventDefault(); }
-    else if (e.key === 'n' || e.key === 'N') { setNotesVisible(!notesVisible); e.preventDefault(); }
-    else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
-  });
-
-  // ---- Fit the stage to the real window -------------------------------------
-  // The static CSS budget is a guess and was too tight (a 14in MacBook in Chrome
-  // with a bookmarks bar pushed the chapter pills below the fold). Measure what
-  // is actually above the viewer, and what the viewer spends on chrome, then
-  // hand the leftover height to --ol-stage-max-h. The CSS calc() stays as the
-  // no-JS fallback.
-  var BOTTOM_GAP = 16;   // breathing room under the pills
-  var MIN_STAGE_H = 200; // never collapse the stage, scroll instead
-
-  function fitStage() {
-    if (isFullscreen()) return;          // fullscreen owns its own layout
-    if (window.innerWidth <= 720) {      // phones use the natural 16:9 rule
-      viewer.style.removeProperty('--ol-stage-max-h');
-      return;
+  function setSound(on) {
+    soundOn = on;
+    var v = stage.querySelector('video');
+    if (v) {
+      v.muted = !on;
+      if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function() {}); }
     }
-    // Distance from the top of the window to the top of the viewer, with the
-    // page scrolled to the top. Nothing above the viewer depends on stage size,
-    // so this is stable.
-    var top = viewer.getBoundingClientRect().top + (window.pageYOffset || 0);
-    // Everything the viewer spends on something other than the stage: its own
-    // padding, the notes row, the controls, the pills row, the progress bar and
-    // the margins between them.
-    var nonStage = viewer.offsetHeight - stage.offsetHeight;
-    var avail = window.innerHeight - top - nonStage - BOTTOM_GAP;
-    if (avail < MIN_STAGE_H) avail = MIN_STAGE_H;
-    viewer.style.setProperty('--ol-stage-max-h', Math.floor(avail) + 'px');
+    if (soundBtn) {
+      soundBtn.classList.toggle('on', on);
+      soundBtn.setAttribute('aria-label', on ? 'Mute' : 'Unmute');
+      soundBtn.setAttribute('title', on ? 'Mute (M)' : 'Unmute (M)');
+      soundBtn.innerHTML = on
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>';
+    }
   }
+  if (soundBtn) soundBtn.addEventListener('click', function(e) { e.stopPropagation(); setSound(!soundOn); });
+  setSound(false);
 
-  // Run twice: the first pass changes the viewer width, which can rewrap the
-  // notes line and shift nonStage by a row. The second pass settles it.
-  function fitStageSettled() {
-    fitStage();
-    if (window.requestAnimationFrame) window.requestAnimationFrame(fitStage);
-    else setTimeout(fitStage, 16);
-  }
+  window.olKeys.register({
+    el: viewer,
+    isFull: isFullscreen,
+    onKey: function(e) {
+      if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { goTo(current - 1); e.preventDefault(); }
+      else if (e.key === 'n' || e.key === 'N') { setNotesVisible(!notesVisible); e.preventDefault(); }
+      else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
+      else if (e.key === 'm' || e.key === 'M') { setSound(!soundOn); e.preventDefault(); }
+    }
+  });
 
-  var resizeTimer = null;
-  window.addEventListener('resize', function() {
-    if (resizeTimer) clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(fitStageSettled, 120);
-  });
-  window.addEventListener('orientationchange', function() {
-    setTimeout(fitStageSettled, 200);
-  });
-  document.addEventListener('fullscreenchange', fitStageSettled);
-  document.addEventListener('webkitfullscreenchange', fitStageSettled);
-  window.addEventListener('load', fitStageSettled);
-  // Web fonts change the title block height after first paint.
-  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-    document.fonts.ready.then(fitStageSettled).catch(function() {});
-  }
+  // Sizing is pure CSS now (width-driven, no height cap), so there is no
+  // measure-and-resize pass to run.
 
   preload(0); preload(1); preload(2);
   goTo(0);
-  fitStageSettled();
 }
 if (typeof gsap !== 'undefined') { initOlistTheater(); }
 else { document.addEventListener('gsap-ready', initOlistTheater); }
@@ -886,7 +930,833 @@ else { document.addEventListener('gsap-ready', initOlistTheater); }
 
 ## For the curious {.ol-blog-title}
 
-Coming soon.
+[This is the talk behind the story: the thirteen slides we presented for MGTA 457, rebuilt as animated web slides. Every number is the one our pipeline calculated in SQL.]{.ol-blog-lede}
+
+The deck runs on its own below. Click the arrows, or use the left and right arrow keys once it is the panel you are looking at. AJ, Ruby and Merna each take a turn.
+
+:::
+
+```{=html}
+<div class="od-viewer" id="od-viewer" tabindex="-1" aria-label="Thirteen slide deck">
+  <div class="od-head">
+    <div class="od-headline">
+      <h3 class="od-title" id="od-title"></h3>
+      <div class="od-meta"><span class="od-speaker" id="od-speaker"></span><span class="od-mins" id="od-mins"></span></div>
+    </div>
+    <div class="od-controls">
+      <button class="od-btn" id="od-prev" disabled aria-label="Previous slide">
+        <svg class="od-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <span class="od-counter" id="od-counter">1 / 13</span>
+      <button class="od-btn" id="od-next" aria-label="Next slide">
+        <svg class="od-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </div>
+  <div class="od-stage" id="od-stage"></div>
+  <div class="od-dots" id="od-dots"></div>
+  <div class="od-progress"><div class="od-progress-fill" id="od-progress"></div></div>
+</div>
+
+<style>
+/* ===== Olist deck (od-), scoped to this page ===== */
+.od-viewer {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 2.5rem auto 0;
+  background: #faf6ef;
+  border-radius: 14px;
+  border: 1px solid rgba(44,62,80,0.08);
+  box-shadow: 0 10px 38px rgba(44,62,80,0.10);
+  padding: 16px 16px 0;
+  box-sizing: border-box;
+  outline: none;
+}
+.od-head { display: flex; align-items: flex-end; gap: 20px; padding: 0 6px 12px; border-bottom: 1px solid rgba(44,62,80,0.10); }
+.od-headline { flex: 1 1 auto; min-width: 0; }
+.od-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600; font-size: 1.5rem; line-height: 1.25;
+  color: #2c3e50; margin: 0 0 4px;
+}
+.od-meta { display: flex; align-items: center; gap: 10px; font-family: 'Source Sans 3', sans-serif; font-size: 0.82rem; }
+.od-speaker { background: #b8945a; color: #2c3e50; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.od-mins { color: #6a7784; }
+.od-controls { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.od-btn {
+  background: #faf6ef; color: #2c3e50; border: 1px solid rgba(44,62,80,0.2);
+  padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; transition: background .15s ease;
+}
+.od-btn:hover:not(:disabled) { background: #f0e9d8; }
+.od-btn:disabled { opacity: .4; cursor: not-allowed; }
+.od-arrow { width: 18px; height: 18px; }
+.od-counter { font-family: 'Source Sans 3', sans-serif; font-size: .88rem; color: #2c3e50; min-width: 58px; text-align: center; }
+
+.od-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  padding: 22px 26px; box-sizing: border-box; overflow: hidden;
+}
+.od-scene { position: absolute; inset: 22px 26px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.od-scene.fading { opacity: 0; transition: opacity 180ms ease; }
+
+/* Typography inside slides */
+.od-lead { font-family: 'Source Sans 3', sans-serif; font-size: 1.02rem; line-height: 1.55; color: #3c4b5a; max-width: 62ch; }
+.od-row { display: flex; gap: 18px; align-items: stretch; }
+.od-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.od-caption { font-family: 'Source Sans 3', sans-serif; font-size: .8rem; color: #6a7784; line-height: 1.4; }
+
+/* KPI tiles */
+.od-kpis { display: flex; gap: 12px; flex-wrap: wrap; }
+.od-kpi {
+  flex: 1 1 0; min-width: 120px;
+  background: #f5efe0; border: 1px solid rgba(184,148,90,0.35);
+  border-radius: 10px; padding: 12px 14px;
+}
+.od-kpi-v { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; font-weight: 600; color: #2c3e50; line-height: 1; }
+.od-kpi-v.accent { color: #c27c5a; }
+.od-kpi-k { font-family: 'Source Sans 3', sans-serif; font-size: .76rem; color: #6a7784; margin-top: 5px; line-height: 1.3; }
+
+/* Cards */
+.od-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+.od-card {
+  flex: 1 1 0; min-width: 160px;
+  background: #fffdf8; border: 1px solid rgba(44,62,80,0.12);
+  border-left: 3px solid #b8945a; border-radius: 8px; padding: 12px 14px;
+}
+.od-card h4 { font-family: 'Source Sans 3', sans-serif; font-size: .9rem; font-weight: 600; color: #2c3e50; margin: 0 0 5px; }
+.od-card p { font-family: 'Source Sans 3', sans-serif; font-size: .82rem; color: #4a5a6a; margin: 0; line-height: 1.45; }
+.od-card .od-owner { display: inline-block; font-size: .72rem; color: #8c6f3e; font-weight: 600; margin-bottom: 4px; }
+
+/* SVG chart furniture */
+.od-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.od-grid { stroke: rgba(44,62,80,0.12); stroke-width: 1; }
+.od-axis { stroke: rgba(44,62,80,0.35); stroke-width: 1.2; }
+.od-ytick, .od-xtick { font-family: 'Source Sans 3', sans-serif; font-size: 11px; fill: #6a7784; }
+.od-ytick { text-anchor: end; }
+.od-xtick { text-anchor: middle; }
+.od-barval { font-family: 'Source Sans 3', sans-serif; font-size: 11.5px; fill: #2c3e50; text-anchor: middle; font-weight: 600; }
+.od-marker { stroke: #c27c5a; stroke-width: 1.6; stroke-dasharray: 5 4; }
+.od-marker-t { font-family: 'Source Sans 3', sans-serif; font-size: 11px; fill: #c27c5a; font-weight: 600; }
+.od-legend { display: flex; gap: 14px; flex-wrap: wrap; font-family: 'Source Sans 3', sans-serif; font-size: .78rem; color: #4a5a6a; }
+.od-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* Table (slides 6 and 9) */
+.od-table { width: 100%; border-collapse: collapse; font-family: 'Source Sans 3', sans-serif; font-size: .82rem; }
+.od-table th { text-align: left; font-weight: 600; color: #6a7784; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; padding: 5px 8px; border-bottom: 1px solid rgba(44,62,80,0.18); }
+.od-table td { padding: 5px 8px; color: #2c3e50; border-bottom: 1px solid rgba(44,62,80,0.07); }
+.od-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.od-table tr.hot td { background: rgba(194,124,90,0.14); font-weight: 600; }
+.od-pass { color: #4a7a52; font-weight: 600; }
+
+/* Pipeline columns (slide 3) */
+.od-pipe { display: flex; gap: 10px; align-items: stretch; }
+.od-pipe-col { flex: 1 1 0; display: flex; flex-direction: column; gap: 7px; }
+.od-pipe-h { font-family: 'Source Sans 3', sans-serif; font-size: .78rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.od-node { border-radius: 7px; padding: 7px 9px; font-family: 'Source Sans 3', sans-serif; font-size: .76rem; line-height: 1.3; color: #faf6ef; }
+.od-node b { display: block; font-weight: 600; }
+.od-node span { opacity: .82; font-size: .72rem; }
+
+/* Genie (slide 11) */
+.od-ask { font-family: 'Caveat', 'Kalam', cursive; font-size: 1.6rem; color: #2c3e50; }
+.od-sql { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: .76rem; background: #f3ece0; border-left: 3px solid #b8945a; border-radius: 4px; padding: 10px 12px; color: #3c4b5a; white-space: pre; overflow-x: auto; }
+
+/* Dots and progress */
+.od-dots { display: flex; gap: 5px; justify-content: center; padding: 10px 6px 8px; flex-wrap: wrap; }
+.od-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #2c3e50; background: transparent; cursor: pointer; padding: 0; transition: background .2s ease, transform .2s ease; }
+.od-dot.done { background: rgba(44,62,80,.35); }
+.od-dot.active { background: #b8945a; border-color: #b8945a; transform: scale(1.35); }
+.od-progress { position: relative; height: 3px; background: rgba(44,62,80,0.08); margin: 0 -16px; border-radius: 0 0 14px 14px; overflow: hidden; }
+.od-progress-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 7%; background: linear-gradient(90deg, #2c3e50, #b8945a); transition: width .25s ease; }
+
+@media (max-width: 900px) {
+  .od-stage { aspect-ratio: 4 / 3; padding: 14px; }
+  .od-scene { inset: 14px; gap: 10px; }
+  .od-title { font-size: 1.15rem; }
+  .od-row { flex-direction: column; }
+  .od-kpi-v { font-size: 1.5rem; }
+  .od-lead { font-size: .9rem; }
+  .od-pipe { overflow-x: auto; }
+  .od-pipe-col { min-width: 120px; }
+}
+</style>
+
+<script>
+// One arbiter for every viewer on this page. The story viewer and the deck both
+// want the arrow keys, so exactly one of them answers: a viewer in fullscreen
+// always wins, otherwise the one last clicked while it is still on screen,
+// otherwise whichever shows the most pixels.
+window.olKeys = window.olKeys || (function () {
+  var viewers = [], last = null;
+  function visible(el) {
+    var r = el.getBoundingClientRect();
+    var h = Math.min(r.bottom, window.innerHeight || 0) - Math.max(r.top, 0);
+    return h > 0 ? h : 0;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!viewers.length) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var pick = null, i;
+    for (i = 0; i < viewers.length; i++) if (viewers[i].isFull && viewers[i].isFull()) { pick = viewers[i]; break; }
+    if (!pick && last && visible(last.el) > 0) pick = last;
+    if (!pick) {
+      var best = 0;
+      for (i = 0; i < viewers.length; i++) {
+        var a = visible(viewers[i].el);
+        if (a > best) { best = a; pick = viewers[i]; }
+      }
+    }
+    if (pick) pick.onKey(e);
+  });
+  return {
+    register: function (v) {
+      viewers.push(v);
+      v.el.addEventListener('mousedown', function () { last = v; });
+      v.el.addEventListener('focusin', function () { last = v; });
+    }
+  };
+})();
+
+function initOlistDeck() {
+  var hasGsap = typeof gsap !== 'undefined';
+  var viewer = document.getElementById('od-viewer');
+  if (!viewer) return;
+  var stage = document.getElementById('od-stage');
+  var titleEl = document.getElementById('od-title');
+  var speakerEl = document.getElementById('od-speaker');
+  var minsEl = document.getElementById('od-mins');
+  var counterEl = document.getElementById('od-counter');
+  var prevBtn = document.getElementById('od-prev');
+  var nextBtn = document.getElementById('od-next');
+  var progressEl = document.getElementById('od-progress');
+  var dotsBar = document.getElementById('od-dots');
+  var current = 0;
+
+  var C = {
+    navy: '#2c3e50', brass: '#b8945a', cream: '#faf6ef',
+    terra: '#c27c5a', blue: '#6a8eb8', sage: '#9fb8a1',
+    deep: '#7a3a3a', mute: 'rgba(44,62,80,0.30)', muteSolid: '#9aa7b2'
+  };
+
+  // ---- small helpers -------------------------------------------------------
+  function fmt(v, d) {
+    return v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function runCounters(root, base) {
+    root.querySelectorAll('[data-count]').forEach(function (n, i) {
+      var to = parseFloat(n.getAttribute('data-count'));
+      var d = parseInt(n.getAttribute('data-dec') || '0', 10);
+      var suf = n.getAttribute('data-suffix') || '';
+      var pre = n.getAttribute('data-prefix') || '';
+      var from = parseFloat(n.getAttribute('data-from') || '0');
+      var o = { v: from };
+      var set = function () { n.textContent = pre + fmt(o.v, d) + suf; };
+      set();
+      if (!hasGsap) { o.v = to; set(); return; }
+      gsap.to(o, { v: to, duration: 1.1, delay: (base || 0) + i * 0.08, ease: 'power2.out', onUpdate: set });
+    });
+  }
+  function growBars(root, base, stagger) {
+    root.querySelectorAll('rect[data-h]').forEach(function (r, i) {
+      var y = +r.getAttribute('data-y'), h = +r.getAttribute('data-h'), b = +r.getAttribute('data-base');
+      r.setAttribute('y', b); r.setAttribute('height', 0);
+      if (!hasGsap) { r.setAttribute('y', y); r.setAttribute('height', h); return; }
+      gsap.to(r, { attr: { y: y, height: h }, duration: 0.65, delay: (base || 0) + i * (stagger === undefined ? 0.05 : stagger), ease: 'power2.out' });
+    });
+    root.querySelectorAll('rect[data-w]').forEach(function (r, i) {
+      var w = +r.getAttribute('data-w');
+      r.setAttribute('width', 0);
+      if (!hasGsap) { r.setAttribute('width', w); return; }
+      gsap.to(r, { attr: { width: w }, duration: 0.7, delay: (base || 0) + i * 0.07, ease: 'power2.out' });
+    });
+  }
+  function drawPaths(root, base, stagger) {
+    root.querySelectorAll('path[data-draw], line[data-draw]').forEach(function (p, i) {
+      var L;
+      try { L = p.getTotalLength(); } catch (err) { L = 1200; }
+      p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      if (!hasGsap) { p.style.strokeDashoffset = 0; return; }
+      gsap.to(p, { strokeDashoffset: 0, duration: 1.3, delay: (base || 0) + i * (stagger === undefined ? 0.1 : stagger), ease: 'power1.inOut' });
+    });
+  }
+  function riseIn(root, sel, base, stagger) {
+    var els = root.querySelectorAll(sel);
+    if (!els.length || !hasGsap) return;
+    gsap.fromTo(els, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, delay: base || 0, stagger: stagger === undefined ? .08 : stagger, ease: 'power2.out' });
+  }
+  function popIn(root, sel, base, stagger) {
+    var els = root.querySelectorAll(sel);
+    if (!els.length || !hasGsap) return;
+    gsap.fromTo(els, { opacity: 0, scale: .4, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .4, delay: base || 0, stagger: stagger === undefined ? .03 : stagger, ease: 'back.out(2)' });
+  }
+
+  // Vertical bar chart. data: [{label, value, col, note}]
+  function vbars(o) {
+    var w = o.w || 740, h = o.h || 290, padL = 44, padB = 54, padT = 18, padR = 8;
+    var vals = o.data.map(function (d) { return d.value; });
+    var max = o.max || Math.max.apply(null, vals) * 1.18;
+    var n = o.data.length, gap = o.gap === undefined ? 12 : o.gap;
+    var bw = (w - padL - padR - gap * (n - 1)) / n;
+    var base = h - padB, top = padT;
+    var s = '<svg viewBox="0 0 ' + w + ' ' + h + '" class="od-svg">';
+    for (var g = 0; g <= 3; g++) {
+      var val = max * g / 3, y = base - (base - top) * (g / 3);
+      s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" class="od-grid"/>';
+      s += '<text x="' + (padL - 7) + '" y="' + (y + 4) + '" class="od-ytick">' + (o.dec ? val.toFixed(o.dec) : Math.round(val)) + (o.unit || '') + '</text>';
+    }
+    o.data.forEach(function (d, i) {
+      var bh = (base - top) * (d.value / max), x = padL + i * (bw + gap), y = base - bh;
+      s += '<rect x="' + x + '" width="' + bw + '" rx="2" fill="' + (d.col || C.navy) + '" data-base="' + base + '" data-y="' + y.toFixed(1) + '" data-h="' + bh.toFixed(1) + '" y="' + base + '" height="0"/>';
+      var lines = String(d.label).split('|');
+      lines.forEach(function (ln, k) {
+        s += '<text x="' + (x + bw / 2) + '" y="' + (base + 16 + k * 12) + '" class="od-xtick">' + ln + '</text>';
+      });
+      if (d.note) s += '<text class="od-barval od-fade" x="' + (x + bw / 2) + '" y="' + (y - 6).toFixed(1) + '">' + d.note + '</text>';
+    });
+    if (o.marker !== undefined) {
+      var mx = padL + o.marker * (bw + gap) - gap / 2;
+      s += '<line class="od-marker" x1="' + mx + '" y1="' + top + '" x2="' + mx + '" y2="' + base + '"/>';
+      s += '<text class="od-marker-t" x="' + (mx + 5) + '" y="' + (top + 10) + '">' + (o.markerLabel || '') + '</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  // Grouped bars. groups: [{label, a, b}] with colours colA / colB
+  function gbars(o) {
+    var w = o.w || 740, h = o.h || 290, padL = 44, padB = 54, padT = 18, padR = 8;
+    var max = o.max || Math.max.apply(null, o.groups.map(function (g) { return Math.max(g.a, g.b); })) * 1.2;
+    var n = o.groups.length, gap = 18, gw = (w - padL - padR - gap * (n - 1)) / n, bw = gw / 2 - 2;
+    var base = h - padB, top = padT;
+    var s = '<svg viewBox="0 0 ' + w + ' ' + h + '" class="od-svg">';
+    for (var g = 0; g <= 3; g++) {
+      var val = max * g / 3, y = base - (base - top) * (g / 3);
+      s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" class="od-grid"/>';
+      s += '<text x="' + (padL - 7) + '" y="' + (y + 4) + '" class="od-ytick">' + (o.dec ? val.toFixed(o.dec) : Math.round(val)) + (o.unit || '') + '</text>';
+    }
+    o.groups.forEach(function (gr, i) {
+      var x0 = padL + i * (gw + gap);
+      [[gr.a, o.colA || C.terra, 0], [gr.b, o.colB || C.muteSolid, bw + 4]].forEach(function (p) {
+        var bh = (base - top) * (p[0] / max), x = x0 + p[2], y = base - bh;
+        s += '<rect x="' + x + '" width="' + bw + '" rx="2" fill="' + p[1] + '" data-base="' + base + '" data-y="' + y.toFixed(1) + '" data-h="' + bh.toFixed(1) + '" y="' + base + '" height="0"/>';
+      });
+      s += '<text x="' + (x0 + gw / 2) + '" y="' + (base + 16) + '" class="od-xtick">' + gr.label + '</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function legend(items) {
+    return '<div class="od-legend">' + items.map(function (it) {
+      return '<span><i style="background:' + it.col + '"></i>' + it.label + '</span>';
+    }).join('') + '</div>';
+  }
+  function kpi(v, k, dec, suffix, accent, from) {
+    return '<div class="od-kpi"><div class="od-kpi-v' + (accent ? ' accent' : '') + '" data-count="' + v + '" data-dec="' + (dec || 0) + '" data-suffix="' + (suffix || '') + '"' + (from !== undefined ? ' data-from="' + from + '"' : '') + '>0</div><div class="od-kpi-k">' + k + '</div></div>';
+  }
+
+  // ---- the thirteen slides -------------------------------------------------
+  var SLIDES = [
+    // 1
+    { title: 'Where Olist breaks its delivery promise, and what to fix first', speaker: 'AJ', mins: '0.75 min',
+      html: function () {
+        return '<p class="od-lead od-r">Every Olist customer sees a promised delivery date at checkout. We asked three questions.</p>' +
+          '<div class="od-cards">' +
+          '<div class="od-card od-r"><h4>Where</h4><p>Where does Olist break that promise?</p></div>' +
+          '<div class="od-card od-r"><h4>What it costs</h4><p>What does a broken promise cost?</p></div>' +
+          '<div class="od-card od-r"><h4>What first</h4><p>What should Olist fix first?</p></div>' +
+          '</div>' +
+          '<p class="od-lead od-r">We built the whole answer in Databricks, from the raw files to three dashboards, and every number you will see is calculated in SQL.</p>';
+      },
+      play: function (r) { riseIn(r, '.od-r', .1, .14); } },
+
+    // 2
+    { title: 'One promise, three datasets', speaker: 'AJ', mins: '0.75 min',
+      html: function () {
+        return '<div class="od-cards">' +
+          '<div class="od-card od-r"><span class="od-owner">Kaggle</span><h4>Olist marketplace</h4><p>About one hundred thousand orders, 2016 to 2018.</p></div>' +
+          '<div class="od-card od-r"><span class="od-owner">Kaggle</span><h4>Olist marketing funnel</h4><p>Sellers who asked to join.</p></div>' +
+          '<div class="od-card od-r"><span class="od-owner">IBGE</span><h4>Brazil statistics office</h4><p>Population of each state.</p></div>' +
+          '</div>' +
+          '<div class="od-kpis">' +
+          kpi(95901, 'Orders we judge, once the promised day has passed inside the data') +
+          kpi(8.6, 'Of them broke their promise', 1, '%', true) +
+          kpi(3, 'Datasets, from two publishers') +
+          '</div>' +
+          '<p class="od-caption od-r">We judge a promise only once its day has passed inside the data.</p>';
+      },
+      play: function (r) { riseIn(r, '.od-r', .05, .12); riseIn(r, '.od-kpi', .35, .1); runCounters(r, .5); } },
+
+    // 3
+    { title: 'From 13 files to three dashboards', speaker: 'Ruby', mins: '1.25 min',
+      html: function () {
+        var cols = [
+          { h: 'Sources', c: '#5d7a8a', n: [['Olist marketplace', '9 CSV, Kaggle'], ['Olist funnel', '2 CSV, Kaggle'], ['IBGE', '2 JSON, public API']] },
+          { h: 'Bronze', c: '#3f6678', n: [['orders, order_items', '99,441 / 112,650'], ['payments, reviews', '103,886 / 99,224'], ['customers, sellers', '99,441 / 3,095'], ['geolocation', '1,000,163 rows'] ] },
+          { h: 'Silver', c: '#2f6b7a', n: [['31 cleaning rules', 'typing and quarantine'], ['silver_orders', '99,441'], ['silver_order_items', '112,650'], ['quarantine', '30 rows set aside']] },
+          { h: 'Gold', c: '#b8945a', n: [['fact_orders', '1 row per order'], ['fact_order_items', '1 row per item line'], ['dim_date, dim_state', '852 days / 27 states'], ['gold_routes', '409 routes, fix type']] },
+          { h: 'Metrics and checks', c: '#4a8098', n: [['delivery_metrics', 'the rates'], ['pipeline_checks', '24 checks, all pass'], ['design_doc_numbers', '56 of 56 match']] },
+          { h: 'Dashboards', c: '#2c3e50', n: [['1 What broken promises cost', 'Customer Experience'], ['2 Where promises break', 'Logistics, plus trust page'], ['3 Where local sellers help', 'Seller Acquisition'], ['Alert: SP to RJ', 'Mondays, at 2x the rate']] }
+        ];
+        var s = '<div class="od-pipe">';
+        cols.forEach(function (c) {
+          s += '<div class="od-pipe-col"><div class="od-pipe-h od-r" style="color:' + c.c + '">' + c.h + '</div>';
+          c.n.forEach(function (nd) { s += '<div class="od-node od-n" style="background:' + c.c + '"><b>' + nd[0] + '</b><span>' + nd[1] + '</span></div>'; });
+          s += '</div>';
+        });
+        s += '</div><p class="od-caption od-r">Bronze holds the 13 files exactly as downloaded, every CSV column as text, hashes checked against Kaggle and IBGE. The dashboards do no calculation at all.</p>';
+        return s;
+      },
+      play: function (r) {
+        riseIn(r, '.od-pipe-h', .05, .09);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-n'), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .4, delay: .2, stagger: .035, ease: 'power2.out' });
+        riseIn(r, '.od-caption', .9, 0);
+      } },
+
+    // 4
+    { title: 'Four traps the data set for us', speaker: 'Ruby', mins: '1.25 min',
+      html: function () {
+        return '<p class="od-lead od-r">Four problems would have changed our answer.</p>' +
+          '<div class="od-cards">' +
+          '<div class="od-card od-c"><span class="od-owner">Trap one</span><h4>No time of day</h4><p>The promised date has no time of day, so comparing timestamps calls <b data-count="1292">0</b> on-time deliveries late. We compare days.</p></div>' +
+          '<div class="od-card od-c"><span class="od-owner">Trap two</span><h4>The wrong grain</h4><p>Items joined to payments add <b data-count="4.6" data-dec="1" data-suffix="%">0</b> to item value. Customers joined to locations turn <b data-count="99441">0</b> rows into <b class="od-blow" data-count="15000000">0</b>.</p></div>' +
+          '<div class="od-card od-c"><span class="od-owner">Trap three</span><h4>Double reviews</h4><p><b data-count="547">0</b> orders have more than one review. We keep the latest, so no order is counted twice.</p></div>' +
+          '<div class="od-card od-c"><span class="od-owner">Trap four</span><h4>The window ends</h4><p>Deliveries stop being recorded after August 2018, so a promise made for September would look broken. We stop at August 31.</p></div>' +
+          '</div>';
+      },
+      play: function (r) {
+        riseIn(r, '.od-r', .05, 0);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-c'), { opacity: 0, rotateX: -35, y: 16, transformOrigin: '50% 0%' }, { opacity: 1, rotateX: 0, y: 0, duration: .5, delay: .2, stagger: .14, ease: 'power2.out' });
+        runCounters(r, .45);
+        var blow = r.querySelector('.od-blow');
+        if (blow && hasGsap) gsap.fromTo(blow, { color: C.navy }, { color: C.terra, duration: .4, delay: 1.4 });
+      } },
+
+    // 5
+    { title: 'Broken promises draw a third of the bad reviews', speaker: 'Merna', mins: '1.75 min',
+      html: function () {
+        var kept = C.muteSolid, broke = C.terra;
+        var left = vbars({
+          w: 700, h: 265, unit: '', dec: 0, max: 5, gap: 9,
+          marker: 4, markerLabel: 'promised day',
+          data: [
+            { label: '15+|early', value: 4.35, col: kept }, { label: '8-14|early', value: 4.33, col: kept },
+            { label: '1-7|early', value: 4.30, col: kept }, { label: 'on|the day', value: 4.15, col: kept },
+            { label: '1-3|late', value: 3.35, col: broke }, { label: '4-7|late', value: 2.55, col: broke },
+            { label: '8-14|late', value: 2.05, col: broke }, { label: '15+|late', value: 2.10, col: broke },
+            { label: 'not|delivered', value: 2.15, col: broke }
+          ]
+        });
+        var right = gbars({
+          w: 640, h: 265, unit: '', dec: 0, max: 5, colA: kept, colB: broke,
+          groups: [
+            { label: 'Week 1', a: 4.45, b: 3.98 }, { label: 'Week 2', a: 4.33, b: 3.45 },
+            { label: 'Week 3', a: 4.20, b: 3.05 }, { label: 'Week 4', a: 3.98, b: 2.70 },
+            { label: 'Week 5+', a: 3.75, b: 2.05 }
+          ]
+        });
+        return '<div class="od-kpis">' +
+          kpi(8.6, 'Of judged orders broke their promise', 1, '%') +
+          kpi(36.7, 'Of the 1 and 2 star reviews follow a broken promise', 1, '%', true) +
+          kpi(4.29, 'Average review, promise kept', 2) +
+          kpi(2.18, 'Average review, promise broken', 2, '', true) +
+          kpi(70.1, 'Of late parcels with a review were reviewed before they arrived', 1, '%') +
+          '</div>' +
+          '<div class="od-row"><div class="od-col">' + left +
+          '<p class="od-caption">Review score by days before or after the promised day. The score holds while parcels arrive early, then falls right after the promised day.</p>' +
+          '</div><div class="od-col">' + right +
+          legend([{ col: kept, label: 'Promise kept' }, { col: broke, label: 'Promise broken' }]) +
+          '<p class="od-caption">Same delivery time, compared. Late orders score lower in every band, so customers react to the broken promise, not only to speed.</p>' +
+          '</div></div>';
+      },
+      play: function (r) {
+        riseIn(r, '.od-kpi', .05, .08); runCounters(r, .2);
+        growBars(r, .45, .05);
+        if (hasGsap) {
+          gsap.fromTo(r.querySelectorAll('.od-marker, .od-marker-t'), { opacity: 0 }, { opacity: 1, duration: .4, delay: 1.0 });
+          gsap.fromTo(r.querySelectorAll('.od-legend, .od-caption'), { opacity: 0 }, { opacity: 1, duration: .4, delay: 1.2 });
+        }
+      } },
+
+    // 6
+    { title: 'One route breaks more promises than the next nine together', speaker: 'AJ', mins: '1.5 min',
+      html: function () {
+        var rows = [
+          [1, 'SP to RJ', '8,071', '17.1', '678', 'Both', 1],
+          [2, 'SP to BA', '2,263', '16.0', '167', 'Lasting fix', 0],
+          [3, 'SP to CE', '962', '17.4', '84', 'Both', 0],
+          [4, 'SP to ES', '1,423', '14.0', '76', 'Both', 0],
+          [5, 'SP to MA', '486', '21.8', '64', 'Both', 0],
+          [6, 'PR to RJ', '932', '14.9', '58', 'Busy-season plan', 0],
+          [7, 'SP to SC', '2,278', '11.0', '53', 'Busy-season plan', 0],
+          [8, 'SP to PE', '1,124', '13.0', '49', 'Lasting fix', 0],
+          [9, 'SP to AL', '256', '27.3', '48', 'Lasting fix', 0],
+          [10, 'SP to PA', '670', '14.6', '40', 'Both', 0]
+        ];
+        var tbl = '<table class="od-table"><thead><tr><th>Rank</th><th>Route</th><th class="num">Orders</th><th class="num">Broken %</th><th class="num">Excess broken</th><th>Fix type</th></tr></thead><tbody>';
+        rows.forEach(function (x) {
+          tbl += '<tr class="od-tr' + (x[6] ? ' hot' : '') + '"><td class="num">' + x[0] + '</td><td>' + x[1] + '</td><td class="num">' + x[2] + '</td><td class="num">' + x[3] + '</td><td class="num">' + x[4] + '</td><td>' + x[5] + '</td></tr>';
+        });
+        tbl += '</tbody></table>';
+
+        var map = '<svg viewBox="0 0 300 300" class="od-svg" style="max-height:250px">' +
+          '<path d="M66,54 L114,30 L156,42 L186,66 L216,78 L252,102 L264,132 L240,156 L222,174 L210,198 L186,222 L168,252 L138,264 L114,246 L90,216 L66,186 L42,150 L36,114 L48,78 Z" fill="' + C.sage + '" fill-opacity=".30" stroke="' + C.navy + '" stroke-opacity=".35" stroke-width="1.4"/>' +
+          '<path id="od-route" data-draw d="M150,222 Q174,196 192,204" fill="none" stroke="' + C.terra + '" stroke-width="4.5" stroke-linecap="round"/>' +
+          '<circle class="od-city" cx="150" cy="222" r="5.5" fill="' + C.navy + '"/>' +
+          '<circle class="od-city" cx="192" cy="204" r="5.5" fill="' + C.terra + '"/>' +
+          '<text class="od-xtick od-city" x="150" y="243" style="font-size:12px;fill:' + C.navy + '">Sao Paulo</text>' +
+          '<text class="od-xtick od-city" x="206" y="196" style="font-size:12px;fill:' + C.terra + '">Rio</text>' +
+          '</svg>';
+
+        var race = vbars({
+          w: 300, h: 180, gap: 40, max: 820, unit: '',
+          data: [{ label: 'SP to RJ', value: 678, col: C.terra, note: '678' }, { label: 'next nine|together', value: 637, col: C.muteSolid, note: '637' }]
+        });
+
+        return '<div class="od-row"><div class="od-col" style="flex:1.55">' + tbl +
+          '<p class="od-caption">Ranked by excess broken promises: how many more than the national rate predicts. Five of the top ten go into the Northeast.</p>' +
+          '</div><div class="od-col">' + map + race +
+          '<p class="od-caption">Sao Paulo to Rio alone breaks more promises above expectation than the next nine routes combined.</p>' +
+          '</div></div>';
+      },
+      play: function (r) {
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-tr'), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: .34, stagger: .055, ease: 'power2.out' });
+        var hot = r.querySelector('tr.hot');
+        if (hot && hasGsap) gsap.fromTo(hot, { backgroundColor: 'rgba(194,124,90,0)' }, { backgroundColor: 'rgba(194,124,90,0.30)', duration: .5, delay: .85, yoyo: true, repeat: 1 });
+        drawPaths(r, 1.0);
+        popIn(r, '.od-city', 1.1, .06);
+        growBars(r, 1.5, .18);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-barval'), { opacity: 0 }, { opacity: 1, duration: .35, delay: 2.0 });
+      } },
+
+    // 7
+    { title: 'Two kinds of fix, and a promise 3 days later is not one', speaker: 'AJ', mins: '1.5 min',
+      html: function () {
+        // monthly series, Jan 2017 to Aug 2018, three drawn lines plus faint others
+        var W = 700, H = 250, padL = 42, padB = 44, padT = 16, padR = 10;
+        var months = 20, max = 0.45;
+        function pts(arr) {
+          return arr.map(function (v, i) {
+            var x = padL + (W - padL - padR) * (i / (months - 1));
+            var y = (H - padB) - ((H - padB - padT) * (v / max));
+            return x.toFixed(1) + ',' + y.toFixed(1);
+          }).join(' L ');
+        }
+        var ne = [.09, .19, .15, .11, .13, .09, .11, .12, .14, .22, .13, .14, .40, .17, .10, .09, .08, .09, .11, .13];
+        var rio = [.05, .07, .08, .06, .07, .06, .06, .08, .09, .28, .26, .11, .37, .14, .07, .05, .04, .05, .08, .12];
+        var oth1 = [.06, .08, .07, .05, .06, .05, .06, .07, .08, .15, .12, .09, .24, .11, .06, .05, .04, .05, .07, .10];
+        var oth2 = [.04, .06, .06, .04, .05, .05, .05, .06, .07, .12, .10, .08, .20, .09, .05, .04, .03, .04, .06, .09];
+        var oth3 = [.05, .07, .05, .05, .06, .04, .05, .06, .06, .13, .11, .07, .22, .10, .05, .04, .04, .05, .06, .08];
+        var line = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="od-svg">';
+        for (var g = 0; g <= 2; g++) {
+          var y = (H - padB) - (H - padB - padT) * (g / 2);
+          line += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" class="od-grid"/>';
+          line += '<text x="' + (padL - 7) + '" y="' + (y + 4) + '" class="od-ytick">' + Math.round(max * g / 2 * 100) + '%</text>';
+        }
+        // busy month bands: Nov 2017 (idx 10), Feb 2018 (13), Mar 2018 (14)
+        [10, 13, 14].forEach(function (i) {
+          var x = padL + (W - padL - padR) * (i / (months - 1));
+          line += '<rect class="od-band" x="' + (x - 11) + '" y="' + padT + '" width="22" height="' + (H - padB - padT) + '" fill="' + C.brass + '" fill-opacity=".16"/>';
+        });
+        [oth1, oth2, oth3].forEach(function (a) { line += '<path data-draw d="M ' + pts(a) + '" fill="none" stroke="' + C.mute + '" stroke-width="1.4"/>'; });
+        line += '<path data-draw d="M ' + pts(ne) + '" fill="none" stroke="' + C.brass + '" stroke-width="2.6"/>';
+        line += '<path data-draw d="M ' + pts(rio) + '" fill="none" stroke="' + C.blue + '" stroke-width="2.6"/>';
+        ['Jan 2017', 'Jul 2017', 'Jan 2018', 'Jul 2018'].forEach(function (lb, k) {
+          var i = [0, 6, 12, 18][k], x = padL + (W - padL - padR) * (i / (months - 1));
+          line += '<text x="' + x + '" y="' + (H - padB + 16) + '" class="od-xtick">' + lb + '</text>';
+        });
+        line += '</svg>';
+
+        var later = gbars({
+          w: 620, h: 220, unit: '%', dec: 0, max: 18, colA: C.terra, colB: C.muteSolid,
+          groups: [{ label: 'Northeast', a: 15.6, b: 12.8 }, { label: 'North', a: 10.7, b: 9.1 }, { label: 'Center-West', a: 8.3, b: 6.3 }, { label: 'Southeast', a: 7.8, b: 5.9 }, { label: 'South', a: 7.2, b: 5.5 }]
+        });
+
+        return '<div class="od-row"><div class="od-col">' + line +
+          legend([{ col: C.brass, label: 'Northeast' }, { col: C.blue, label: 'Rio de Janeiro' }, { col: C.muteSolid, label: 'Other areas' }]) +
+          '<p class="od-caption">Three months were different: November 2017, February and March 2018. They hold 22 percent of orders but 43 percent of broken promises.</p>' +
+          '</div><div class="od-col">' + later +
+          legend([{ col: C.terra, label: 'Now' }, { col: C.muteSolid, label: 'Promise 3 days later' }]) +
+          '<div class="od-kpis">' + kpi(6.6, 'Where promising 3 days later takes the national rate, from 8.6 percent', 1, '%') +
+          kpi(72.2, 'Of late parcels reached the carrier on time, against 92.3 percent of on-time ones', 1, '%', true) + '</div>' +
+          '</div></div>';
+      },
+      play: function (r) {
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-band'), { opacity: 0 }, { opacity: 1, duration: .5, delay: .9 });
+        drawPaths(r, .1, .14);
+        growBars(r, .8, .05);
+        riseIn(r, '.od-kpi', 1.3, .1); runCounters(r, 1.4);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-legend, .od-caption'), { opacity: 0 }, { opacity: 1, duration: .4, delay: 1.5 });
+      } },
+
+    // 8
+    { title: 'Rio: high demand, few sellers per resident', speaker: 'Merna', mins: '1.5 min',
+      html: function () {
+        var W = 640, H = 270, padL = 44, padB = 48, padT = 16, padR = 12;
+        var dots = [[4.5, 5.2], [6, 4.8], [7, 5.5], [8, 11.5], [9, 20.2], [9.5, 13.5], [10, 16.8], [10.5, 17.2], [11, 18.6], [12, 12.8], [13, 14.2], [8.5, 22.5], [6.5, 19.6], [17, 14.8], [20, 7.9], [22, 9.2], [25, 8.6], [31, 5.4], [34, 7.9], [38, 12.2], [39, 10.1], [43, 5.1], [57, 8.3], [71.7, 5.6]];
+        var mx = 78, my = 24;
+        var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="od-svg">';
+        for (var g = 0; g <= 3; g++) {
+          var y = (H - padB) - (H - padB - padT) * (g / 3);
+          s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" class="od-grid"/>';
+          s += '<text x="' + (padL - 7) + '" y="' + (y + 4) + '" class="od-ytick">' + Math.round(my * g / 3) + '%</text>';
+        }
+        dots.forEach(function (d) {
+          var x = padL + (W - padL - padR) * (d[0] / mx);
+          var y = (H - padB) - (H - padB - padT) * (d[1] / my);
+          s += '<circle class="od-dotp" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + C.muteSolid + '" fill-opacity=".75"/>';
+        });
+        var rx = padL + (W - padL - padR) * (56.4 / mx), ry = (H - padB) - (H - padB - padT) * (14.9 / my);
+        s += '<circle id="od-rio" cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="7" fill="' + C.blue + '"/>';
+        s += '<text class="od-xtick od-riolab" x="' + rx.toFixed(1) + '" y="' + (ry - 14).toFixed(1) + '" style="font-size:12px;fill:' + C.blue + ';font-weight:600">Rio de Janeiro</text>';
+        [0, 20, 40, 60].forEach(function (v) {
+          var x = padL + (W - padL - padR) * (v / mx);
+          s += '<text x="' + x + '" y="' + (H - padB + 16) + '" class="od-xtick">' + v + '</text>';
+        });
+        s += '<text x="' + (W / 2) + '" y="' + (H - 8) + '" class="od-xtick">Orders per 100,000 residents</text>';
+        s += '</svg>';
+
+        var bars = vbars({
+          w: 560, h: 230, unit: '%', dec: 0, max: 20, gap: 22,
+          data: [
+            { label: 'Rio seller', value: 7.7, col: C.blue, note: '7.7%' },
+            { label: 'Sao Paulo|seller', value: 17.1, col: C.terra, note: '17.1%' }
+          ]
+        });
+
+        return '<div class="od-row"><div class="od-col">' + s +
+          '<p class="od-caption">Each dot is a state: orders per 100,000 residents against the broken-promise rate. Rio buys a lot and still breaks promises.</p>' +
+          '</div><div class="od-col">' + bars +
+          '<div class="od-kpis">' +
+          kpi(56, 'Orders per 100,000 residents in Rio, third after Sao Paulo 72 and the Federal District 57') +
+          kpi(8.5, 'Active sellers per million in Rio, against 35', 1) +
+          kpi(91.5, 'Of its single-seller orders come from another state', 1, '%', true) +
+          '</div>' +
+          '<p class="od-caption">A Rio seller delivers in a median 5 days. From Sao Paulo it takes 13. The funnel recruits where sellers already are: Rio got only 6.8 percent of the recruits who sold.</p>' +
+          '</div></div>';
+      },
+      play: function (r) {
+        popIn(r, '.od-dotp', .1, .022);
+        var rio = r.querySelector('#od-rio');
+        if (rio && hasGsap) {
+          gsap.fromTo(rio, { opacity: 0, scale: .2, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .5, delay: .85, ease: 'back.out(3)' });
+          gsap.to(rio, { attr: { r: 10 }, duration: .7, delay: 1.35, yoyo: true, repeat: 2, ease: 'sine.inOut' });
+        }
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-riolab'), { opacity: 0 }, { opacity: 1, duration: .4, delay: 1.2 });
+        growBars(r, 1.0, .2);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-barval'), { opacity: 0 }, { opacity: 1, duration: .35, delay: 1.5 });
+        riseIn(r, '.od-kpi', 1.3, .1); runCounters(r, 1.45);
+      } },
+
+    // 9
+    { title: 'Can we trust it? Every check is on the dashboard', speaker: 'Ruby', mins: '1.25 min',
+      html: function () {
+        var checks = [
+          ['orders: raw = silver + quarantine', 'raw 99,441, silver 99,441, quarantine 0'],
+          ['order_items: raw = silver + quarantine', 'raw 112,650, silver 112,650, quarantine 0'],
+          ['order_payments: raw = silver + quarantine', 'raw 103,886, silver 103,883, quarantine 3'],
+          ['order_reviews: raw = silver + quarantine', 'raw 99,224, silver 99,224, quarantine 0'],
+          ['quarantine rate', '3 of 415,201 rows = 0.001%'],
+          ['silver_orders: one row per order_id', '99,441 rows, 99,441 ids'],
+          ['one latest review per reviewed order', '98,673 latest reviews, 98,673 orders'],
+          ['fact_orders: one row per Silver order', 'fact 99,441 rows, silver 99,441'],
+          ['every key in Gold finds its row', '9 primary and 15 foreign keys declared'],
+          ['no join inflates money', 'price, freight and payment totals match']
+        ];
+        var tbl = '<table class="od-table"><thead><tr><th>#</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>';
+        checks.forEach(function (c, i) {
+          tbl += '<tr class="od-tr"><td class="num">' + (i + 1) + '</td><td>' + c[0] + '</td><td class="od-pass od-tick">PASS</td><td>' + c[1] + '</td></tr>';
+        });
+        tbl += '</tbody></table>';
+        var fair = vbars({
+          w: 300, h: 190, unit: '%', dec: 0, max: 19, gap: 36,
+          data: [{ label: 'Northeast', value: 15.6, col: C.terra, note: '15.6%' }, { label: 'Rest of|Brazil', value: 7.8, col: C.blue, note: '7.8%' }]
+        });
+        return '<div class="od-row"><div class="od-col" style="flex:1.7">' + tbl +
+          '<p class="od-caption">Twenty-four checks run on every build. Ten of them are shown. All pass.</p>' +
+          '</div><div class="od-col">' +
+          '<div class="od-kpis" style="flex-direction:column">' +
+          kpi(24, 'Pipeline checks, all passing') +
+          kpi(3, 'Rows set aside, of 415,201') +
+          kpi(56, 'Design document numbers recomputed from Gold, all matching', 0, ' of 56') +
+          '</div>' + fair +
+          '<p class="od-caption">The fairness check: Northeast customers get worse service. We show that gap with its margin instead of hiding it.</p>' +
+          '</div></div>';
+      },
+      play: function (r) {
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-tr'), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .3, stagger: .06, ease: 'power2.out' });
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-tick'), { opacity: 0, scale: .4, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .3, delay: .25, stagger: .06, ease: 'back.out(3)' });
+        riseIn(r, '.od-kpi', .5, .1); runCounters(r, .6);
+        growBars(r, 1.0, .2);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-barval'), { opacity: 0 }, { opacity: 1, duration: .35, delay: 1.45 });
+      } },
+
+    // 10
+    { title: 'A pipeline Olist could run every week', speaker: 'Ruby', mins: '1.0 min',
+      html: function () {
+        var steps = ['Silver', 'Gold', '24 checks', 'Gate', 'Dashboards'];
+        var W = 640, H = 200, cx = 86, gap = (W - 120) / (steps.length - 1);
+        var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="od-svg">';
+        s += '<path data-draw d="M 60,96 L ' + (60 + gap * 4) + ',96" fill="none" stroke="' + C.brass + '" stroke-width="2" stroke-dasharray="0"/>';
+        steps.forEach(function (st, i) {
+          var x = 60 + gap * i;
+          s += '<circle class="od-step" cx="' + x + '" cy="96" r="22" fill="' + (i === 3 ? C.terra : C.navy) + '"/>';
+          s += '<text class="od-xtick od-step" x="' + x + '" y="' + 136 + '" style="font-size:12px;fill:' + C.navy + '">' + st + '</text>';
+        });
+        s += '<text class="od-xtick od-step" x="' + (W / 2) + '" y="40" style="font-size:12.5px;fill:' + C.brass + ';font-weight:600">Every Monday morning</text>';
+        s += '</svg>';
+
+        // alert gauge: 0 to 2.5, needle at 0.87, threshold at 2.0
+        var G = '<svg viewBox="0 0 320 180" class="od-svg" style="max-height:170px">' +
+          '<path d="M 40,150 A 120,120 0 0 1 280,150" fill="none" stroke="rgba(44,62,80,0.14)" stroke-width="16" stroke-linecap="round"/>' +
+          '<path id="od-gauge" data-draw d="M 40,150 A 120,120 0 0 1 171,32" fill="none" stroke="' + C.sage + '" stroke-width="16" stroke-linecap="round"/>' +
+          '<line x1="243" y1="66" x2="256" y2="54" class="od-marker" stroke-dasharray="0"/>' +
+          '<text x="262" y="50" class="od-marker-t" style="text-anchor:start">2.0 alert</text>' +
+          '<text x="160" y="140" class="od-xtick" style="font-size:30px;fill:' + C.navy + ';font-weight:600" data-count="0.87" data-dec="2">0</text>' +
+          '<text x="160" y="166" class="od-xtick" style="font-size:12px">Sao Paulo to Rio, against the national rate</text>' +
+          '</svg>';
+
+        return '<div class="od-row"><div class="od-col">' + s +
+          '<p class="od-caption">One job rebuilds everything from Silver to the dashboard views every Monday morning, then refreshes the three dashboards. If any of the 24 checks fails, the job stops before the refresh and emails us, so the published dashboards keep their last good results.</p>' +
+          '<div class="od-kpis">' + kpi(9, 'Primary keys declared in Unity Catalog') + kpi(15, 'Foreign keys declared') + '</div>' +
+          '</div><div class="od-col">' + G +
+          '<p class="od-caption">An alert watches Sao Paulo to Rio: every Monday it checks whether the route breaks twice the national rate. Looking back, it would have fired from November 2017 to March 2018. Today it reads 0.87.</p>' +
+          '</div></div>';
+      },
+      play: function (r) {
+        drawPaths(r, .1, .5);
+        popIn(r, '.od-step', .35, .1);
+        riseIn(r, '.od-kpi', .9, .1);
+        runCounters(r, 1.0);
+        riseIn(r, '.od-caption', 1.1, .1);
+      } },
+
+    // 11
+    { title: 'Ask Olist: plain-English questions, tested answers', speaker: 'Merna', mins: '0.5 min',
+      html: function () {
+        return '<p class="od-lead od-r">Managers will have questions we did not chart. Ask Olist, our Genie space, answers them in plain English from the same metric view as the dashboards, and shows the SQL it ran.</p>' +
+          '<div class="od-ask" id="od-typed"></div>' +
+          '<div class="od-sql od-s">SELECT customer_state,\n       broken_promise_rate,\n       median_delivery_days\n  FROM delivery_metrics\n WHERE customer_state IN (\'RJ\', \'SP\')</div>' +
+          '<div class="od-kpis">' +
+          kpi(11, 'Test questions whose answers we already knew') +
+          kpi(11, 'Right since one fix to its instructions', 0, ' of 11', true) +
+          '</div>' +
+          '<p class="od-caption od-r">The first run missed one. Here it compares Rio with Sao Paulo, the gap behind Dashboard 3.</p>';
+      },
+      play: function (r) {
+        riseIn(r, '.od-r', .05, .12);
+        var target = r.querySelector('#od-typed');
+        var text = 'How does Rio compare with Sao Paulo on broken promises?';
+        if (target) {
+          if (!hasGsap) { target.textContent = text; }
+          else {
+            var o = { n: 0 };
+            gsap.to(o, { n: text.length, duration: 1.5, delay: .35, ease: 'none', onUpdate: function () { target.textContent = text.slice(0, Math.round(o.n)); } });
+          }
+        }
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-s'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, delay: 1.9 });
+        riseIn(r, '.od-kpi', 2.2, .1); runCounters(r, 2.3);
+      } },
+
+    // 12
+    { title: 'What Olist should do next', speaker: 'AJ', mins: '1.0 min',
+      html: function () {
+        return '<p class="od-lead od-r">Three actions, one per reader.</p>' +
+          '<div class="od-cards">' +
+          '<div class="od-card od-c"><span class="od-owner">Customer Experience</span><h4>Tell them before the survey</h4><p>Test a delay notice with a new date, sent before the review survey to customers whose parcel will miss.</p></div>' +
+          '<div class="od-card od-c"><span class="od-owner">Logistics</span><h4>Fix Sao Paulo to Rio first</h4><p>Review the carrier and transit days on that route first, and book extra capacity before the busy months.</p></div>' +
+          '<div class="od-card od-c"><span class="od-owner">Seller Acquisition</span><h4>Pilot recruiting in Rio</h4><p>Run a measured recruiting pilot, and check whether local sellers really deliver faster for the same products.</p></div>' +
+          '</div>';
+      },
+      play: function (r) {
+        riseIn(r, '.od-r', .05, 0);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-c'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, delay: .2, stagger: .16, ease: 'power2.out' });
+      } },
+
+    // 13
+    { title: 'What the data cannot tell us', speaker: 'Merna', mins: '0.75 min',
+      html: function () {
+        return '<p class="od-lead od-r">Four limits.</p>' +
+          '<div class="od-cards">' +
+          '<div class="od-card od-c"><h4>Correlation, not cause</h4><p>The links between promises and reviews are correlations.</p></div>' +
+          '<div class="od-card od-c"><h4>No carrier, no tracking</h4><p>The data has no carrier name or tracking, so why Sao Paulo to Rio breaks is a question for Olist\'s carriers.</p></div>' +
+          '<div class="od-card od-c"><h4>The busy-month rule is ours</h4><p>We found the busy months in the same data, so that rule must be checked on new months.</p></div>' +
+          '<div class="od-card od-c"><h4>The window ends</h4><p>Deliveries stop being recorded after August 2018, so we deliver a pipeline that reruns on new data, not a list for today.</p></div>' +
+          '</div>' +
+          '<p class="od-lead od-r" style="color:#b8945a;font-weight:600">Thank you. We are happy to take questions.</p>';
+      },
+      play: function (r) {
+        riseIn(r, '.od-r', .05, .1);
+        if (hasGsap) gsap.fromTo(r.querySelectorAll('.od-c'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .45, delay: .2, stagger: .13, ease: 'power2.out' });
+      } }
+  ];
+
+  // ---- chrome --------------------------------------------------------------
+  SLIDES.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'od-dot';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Slide ' + (i + 1));
+    b.addEventListener('click', function () { goTo(i); });
+    dotsBar.appendChild(b);
+  });
+  var dots = dotsBar.querySelectorAll('.od-dot');
+
+  function render(n) {
+    var s = SLIDES[n];
+    if (hasGsap) gsap.killTweensOf(stage.querySelectorAll('*'));
+    stage.innerHTML = '<div class="od-scene" id="od-scene">' + s.html() + '</div>';
+    var root = stage.querySelector('#od-scene');
+    if (hasGsap) gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .3, ease: 'power2.out' });
+    if (s.play) s.play(root);
+  }
+
+  function goTo(n) {
+    if (n < 0 || n >= SLIDES.length) return;
+    current = n;
+    var s = SLIDES[n];
+    titleEl.textContent = s.title;
+    speakerEl.textContent = s.speaker;
+    minsEl.textContent = s.mins;
+    counterEl.textContent = (n + 1) + ' / ' + SLIDES.length;
+    prevBtn.disabled = (n === 0);
+    nextBtn.disabled = (n === SLIDES.length - 1);
+    progressEl.style.width = (((n + 1) / SLIDES.length) * 100) + '%';
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('active', i === n);
+      dots[i].classList.toggle('done', i < n);
+    }
+    render(n);
+  }
+
+  prevBtn.addEventListener('click', function () { goTo(current - 1); });
+  nextBtn.addEventListener('click', function () { goTo(current + 1); });
+  stage.addEventListener('click', function (e) {
+    if (e.target.closest('button, a')) return;
+    goTo(current + 1);
+  });
+
+  window.olKeys.register({
+    el: viewer,
+    isFull: function () { return false; },
+    onKey: function (e) {
+      if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { goTo(current - 1); e.preventDefault(); }
+    }
+  });
+
+  goTo(0);
+}
+if (typeof gsap !== 'undefined') { initOlistDeck(); }
+else { document.addEventListener('gsap-ready', initOlistDeck); }
+</script>
+```
+
+::: {.ol-blog}
+
+The slides above carry the same numbers as the talk. The pipeline, the 31 cleaning rules, the 24 checks and the weekly job all live in the project repo, and the three dashboards and the Genie space run in Databricks.
 
 <a href="#ol-skip-deep" class="ol-blog-back">&uarr; Back to top</a>
 
