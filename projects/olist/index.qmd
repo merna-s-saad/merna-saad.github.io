@@ -36,23 +36,22 @@ html-math-method: mathjax
    The content column is shifted right by exactly the rail width, so the hub
    never sits over the story viewer or the deck. Under 900px the rail becomes
    a sticky horizontal menu and the shift is removed. */
-:root { --oh-w: 252px; --oh-top: 68px; }
+:root { --oh-w: 252px; --oh-top: 68px; --oh-gap: 18px; }
 
 .oh-hub {
   position: fixed;
   top: var(--oh-top);
-  left: 0;
+  left: var(--oh-gap);
   width: var(--oh-w);
-  max-height: calc(100vh - var(--oh-top) - 12px);
+  max-height: calc(100vh - var(--oh-top) - 24px);
   overflow-y: auto;
   z-index: 40;
   box-sizing: border-box;
   padding: 12px 10px 14px;
   background: #faf6ef;
-  border: 1px solid rgba(44,62,80,0.10);
-  border-left: 0;
-  border-radius: 0 14px 14px 0;
-  box-shadow: 0 6px 24px rgba(44,62,80,0.10);
+  border: 1px solid rgba(44,62,80,0.08);
+  border-radius: 14px;
+  box-shadow: 0 10px 38px rgba(44,62,80,0.10);
 }
 .oh-title {
   font-family: 'Playfair Display', Georgia, serif;
@@ -88,7 +87,7 @@ html-math-method: mathjax
 
 /* Shift the page content clear of the rail */
 @media (min-width: 901px) {
-  #quarto-content { padding-left: var(--oh-w); }
+  #quarto-content { padding-left: calc(var(--oh-w) + var(--oh-gap) * 2); }
 }
 
 @media (max-width: 900px) {
@@ -636,6 +635,41 @@ html-math-method: mathjax
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist" target="_blank" rel="noopener noreferrer" title="Full GitHub repo"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.3 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.4 3.8c0 5.5 3.3 6.7 6.4 7a3.4 3.4 0 0 0-1 2.6V22"/></svg><span class="oh-label">Full GitHub repo</span></a>
   </div>
 </nav>
+
+<script>
+// Line the hub's top edge up with the top edge of the story viewer card, then
+// keep it pinned as the page scrolls. The CSS --oh-top is only the pre-script
+// fallback; the real value is measured, so it survives a title that wraps.
+(function () {
+  function init() {
+    var hub = document.getElementById('oh-hub');
+    var viewer = document.getElementById('ol-viewer');
+    if (!hub || !viewer) return;
+    var header = document.getElementById('quarto-header');
+    function place() {
+      if (window.innerWidth <= 900) {        // mobile uses the sticky top menu
+        hub.style.top = '';
+        hub.style.maxHeight = '';
+        return;
+      }
+      var headerH = header ? header.getBoundingClientRect().height : 0;
+      var floor = headerH + 14;              // never slide under the navbar
+      var top = Math.max(floor, viewer.getBoundingClientRect().top);
+      hub.style.top = Math.round(top) + 'px';
+      hub.style.maxHeight = 'calc(100vh - ' + Math.round(top) + 'px - 24px)';
+    }
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    window.addEventListener('load', place);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(place).catch(function () {});
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 
 <div class="ol-top-nav">
   <a href="#ol-blog" class="ol-skip-anim ol-skip-deep" id="ol-skip-deep">&darr; Technical deep dive</a>
