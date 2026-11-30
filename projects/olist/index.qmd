@@ -43,11 +43,9 @@ html-math-method: mathjax
   top: var(--oh-top);
   left: var(--oh-gap);
   width: var(--oh-w);
-  max-height: calc(100vh - var(--oh-top) - 24px);
-  overflow-y: auto;
   z-index: 40;
   box-sizing: border-box;
-  padding: 12px 10px 14px;
+  padding: 10px 10px 12px;
   background: #faf6ef;
   border: 1px solid rgba(44,62,80,0.08);
   border-radius: 14px;
@@ -55,27 +53,35 @@ html-math-method: mathjax
 }
 .oh-title {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1rem; font-weight: 600; color: #2c3e50;
-  padding: 0 6px 8px;
+  font-size: 0.95rem; font-weight: 600; color: #2c3e50;
+  padding: 0 6px 6px;
   border-bottom: 1px solid rgba(44,62,80,0.10);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
-.oh-group { margin-bottom: 10px; }
+.oh-group { margin-bottom: 2px; }
 .oh-head {
   font-family: 'Source Sans 3', sans-serif;
   font-size: 0.66rem; font-weight: 700;
   letter-spacing: 0.09em; text-transform: uppercase;
   color: #8c6f3e;
-  padding: 6px 6px 4px;
+  padding: 5px 6px 3px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; background: none; border: 0; cursor: pointer; text-align: left;
+  font-family: 'Source Sans 3', sans-serif;
 }
+.oh-head:hover { color: #2c3e50; }
+.oh-chev { width: 13px; height: 13px; flex: 0 0 13px; transition: transform 0.22s ease; }
+.oh-group.collapsed .oh-chev { transform: rotate(-90deg); }
+.oh-panel { overflow: hidden; transition: height 0.24s ease, opacity 0.18s ease; }
+.oh-group.collapsed .oh-panel { height: 0 !important; opacity: 0; }
 .oh-item {
   display: flex; align-items: center; gap: 9px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border-radius: 8px;
   color: #2c3e50;
   text-decoration: none;
   font-family: 'Source Sans 3', sans-serif;
-  font-size: 0.83rem; line-height: 1.3;
+  font-size: 0.82rem; line-height: 1.25;
   transition: background 0.16s ease, color 0.16s ease;
 }
 .oh-item:hover, .oh-item:focus-visible {
@@ -601,17 +607,31 @@ html-math-method: mathjax
 
 <nav class="oh-hub" id="oh-hub" aria-label="Project hub">
   <div class="oh-title">Project hub</div>
-  <div class="oh-group">
-    <div class="oh-head">The story</div>
+  <div class="oh-group" data-group="the-story">
+    <button class="oh-head" type="button" aria-expanded="true" aria-controls="ohp-the-story">
+      <span>The story</span>
+      <svg class="oh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="oh-panel" id="ohp-the-story">
     <a class="oh-item" href="#ol-blog" title="Technical deep dive"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg><span class="oh-label">Technical deep dive</span></a>
     <a class="oh-item" href="#od-viewer" title="Slide deck"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span class="oh-label">Slide deck</span></a>
+    </div>
   </div>
-  <div class="oh-group">
-    <div class="oh-head">Dashboard</div>
+  <div class="oh-group" data-group="dashboard">
+    <button class="oh-head" type="button" aria-expanded="true" aria-controls="ohp-dashboard">
+      <span>Dashboard</span>
+      <svg class="oh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="oh-panel" id="ohp-dashboard">
     <a class="oh-item" href="https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1ebb303b61f57b2dfab909175da7b/published?o=7474659884819720" target="_blank" rel="noopener noreferrer" title="Live Databricks dashboard"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg><span class="oh-label">Live Databricks dashboard</span></a>
+    </div>
   </div>
-  <div class="oh-group">
-    <div class="oh-head">Pipeline (SQL)</div>
+  <div class="oh-group" data-group="pipeline-sql">
+    <button class="oh-head" type="button" aria-expanded="true" aria-controls="ohp-pipeline-sql">
+      <span>Pipeline (SQL)</span>
+      <svg class="oh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="oh-panel" id="ohp-pipeline-sql">
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/sql/01_load_raw.sql" target="_blank" rel="noopener noreferrer" title="Bronze: load raw"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg><span class="oh-label">Bronze: load raw</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/sql/03_silver.sql" target="_blank" rel="noopener noreferrer" title="Silver"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg><span class="oh-label">Silver</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/sql/04_gold.sql" target="_blank" rel="noopener noreferrer" title="Gold"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg><span class="oh-label">Gold</span></a>
@@ -619,49 +639,130 @@ html-math-method: mathjax
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/tools/publish_gate.sh" target="_blank" rel="noopener noreferrer" title="Staging gate"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span class="oh-label">Staging gate</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/jobs/olist_rebuild.json" target="_blank" rel="noopener noreferrer" title="Weekly job"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="oh-label">Weekly job</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/genie/ask_olist.json" target="_blank" rel="noopener noreferrer" title="Genie space"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg><span class="oh-label">Genie space</span></a>
+    </div>
   </div>
-  <div class="oh-group">
-    <div class="oh-head">Documentation</div>
+  <div class="oh-group" data-group="documentation">
+    <button class="oh-head" type="button" aria-expanded="true" aria-controls="ohp-documentation">
+      <span>Documentation</span>
+      <svg class="oh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="oh-panel" id="ohp-documentation">
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/README.md" target="_blank" rel="noopener noreferrer" title="README"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span class="oh-label">README</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/CODEMAP.md" target="_blank" rel="noopener noreferrer" title="Code map"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg><span class="oh-label">Code map</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/docs/sources.md" target="_blank" rel="noopener noreferrer" title="Data sources"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg><span class="oh-label">Data sources</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/docs/ai_usage.md" target="_blank" rel="noopener noreferrer" title="AI usage"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg><span class="oh-label">AI usage</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/docs/free_edition_rebuild_plan.md" target="_blank" rel="noopener noreferrer" title="Rebuild and test report"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.8-3.4L23 10M1 14l4.7 4.4A9 9 0 0 0 20.5 15"/></svg><span class="oh-label">Rebuild and test report</span></a>
+    </div>
   </div>
-  <div class="oh-group">
-    <div class="oh-head">Team</div>
+  <div class="oh-group" data-group="team">
+    <button class="oh-head" type="button" aria-expanded="true" aria-controls="ohp-team">
+      <span>Team</span>
+      <svg class="oh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="oh-panel" id="ohp-team">
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/docs/walkthrough_plan.md" target="_blank" rel="noopener noreferrer" title="Walkthrough plan"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg><span class="oh-label">Walkthrough plan</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist/blob/main/docs/contribution_log.md" target="_blank" rel="noopener noreferrer" title="Contribution log"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span class="oh-label">Contribution log</span></a>
     <a class="oh-item" href="https://github.com/merna-s-saad/mgta457-olist" target="_blank" rel="noopener noreferrer" title="Full GitHub repo"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.3 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.4 3.8c0 5.5 3.3 6.7 6.4 7a3.4 3.4 0 0 0-1 2.6V22"/></svg><span class="oh-label">Full GitHub repo</span></a>
+    </div>
   </div>
 </nav>
 
 <script>
-// Line the hub's top edge up with the top edge of the story viewer card, then
-// keep it pinned as the page scrolls. The CSS --oh-top is only the pre-script
-// fallback; the real value is measured, so it survives a title that wraps.
+// The hub: collapsible sections, remembered in localStorage, plus placement.
+//
+// Placement catch: #quarto-content carries `animation: fadeInUp ... both`, and
+// the final keyframe leaves a transform applied. Any non-none transform makes
+// that element the containing block for position: fixed children, so `top` is
+// measured from it rather than the viewport. Hence the subtraction below.
 (function () {
+  var OPEN_BY_DEFAULT = { 'the-story': true, 'dashboard': true };
+  var KEY = 'olist-hub-groups';
+
   function init() {
     var hub = document.getElementById('oh-hub');
     var viewer = document.getElementById('ol-viewer');
     if (!hub || !viewer) return;
     var header = document.getElementById('quarto-header');
+    var groups = [].slice.call(hub.querySelectorAll('.oh-group'));
+
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+
+    function persist() {
+      var out = {};
+      groups.forEach(function (g) { out[g.dataset.group] = !g.classList.contains('collapsed'); });
+      try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+    }
+
+    function setOpen(g, open, animate) {
+      var panel = g.querySelector('.oh-panel');
+      var btn = g.querySelector('.oh-head');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!animate) {
+        g.classList.toggle('collapsed', !open);
+        panel.style.height = open ? 'auto' : '0px';
+        return;
+      }
+      var start = panel.getBoundingClientRect().height;
+      g.classList.toggle('collapsed', !open);
+      panel.style.height = start + 'px';
+      var end = open ? panel.scrollHeight : 0;
+      requestAnimationFrame(function () {
+        panel.style.height = end + 'px';
+        setTimeout(function () { if (open) panel.style.height = 'auto'; place(); }, 260);
+      });
+    }
+
+    groups.forEach(function (g) {
+      var id = g.dataset.group;
+      var open = (id in saved) ? !!saved[id] : !!OPEN_BY_DEFAULT[id];
+      setOpen(g, open, false);
+      g.querySelector('.oh-head').addEventListener('click', function () {
+        setOpen(g, g.classList.contains('collapsed'), true);
+        persist();
+      });
+    });
+
+    function containingBlock(el) {
+      for (var n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+        var cs = getComputedStyle(n);
+        if ((cs.transform && cs.transform !== 'none') ||
+            (cs.filter && cs.filter !== 'none') ||
+            (cs.perspective && cs.perspective !== 'none') ||
+            (cs.willChange && /transform|filter|perspective/.test(cs.willChange))) return n;
+      }
+      return null;
+    }
+
     function place() {
-      if (window.innerWidth <= 900) {        // mobile uses the sticky top menu
-        hub.style.top = '';
-        hub.style.maxHeight = '';
+      if (window.innerWidth <= 900) {        // mobile keeps the sticky top menu
+        hub.style.position = ''; hub.style.top = '';
         return;
       }
       var headerH = header ? header.getBoundingClientRect().height : 0;
-      var floor = headerH + 14;              // never slide under the navbar
-      var top = Math.max(floor, viewer.getBoundingClientRect().top);
-      hub.style.top = Math.round(top) + 'px';
-      hub.style.maxHeight = 'calc(100vh - ' + Math.round(top) + 'px - 24px)';
+      var floor = headerH + 14;
+      var vTop = viewer.getBoundingClientRect().top;
+      var cb = containingBlock(hub);
+      var cbTop = cb ? cb.getBoundingClientRect().top : 0;
+      // Taller than the window? Stop pinning and let it scroll with the page.
+      var tall = hub.offsetHeight + 24 > window.innerHeight - floor;
+      if (tall) {
+        hub.style.position = 'absolute';
+        hub.style.top = Math.round(vTop - cbTop) + 'px';
+      } else {
+        hub.style.position = 'fixed';
+        hub.style.top = Math.round(Math.max(floor, vTop) - cbTop) + 'px';
+      }
     }
+
     place();
     window.addEventListener('scroll', place, { passive: true });
     window.addEventListener('resize', place);
     window.addEventListener('load', place);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(place);
+      ro.observe(viewer); ro.observe(hub); ro.observe(document.body);
+    }
     if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
       document.fonts.ready.then(place).catch(function () {});
     }
