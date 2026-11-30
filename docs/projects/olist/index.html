@@ -261,6 +261,122 @@ ul.task-list li input[type="checkbox"] {
   }
 }
 
+/* ===== Code drawer and storyboard ====================================== */
+.oc-scrim {
+  position: fixed; inset: 0; z-index: 1990 !important;
+  background: rgba(28,44,58,0.34);
+  opacity: 0; transition: opacity 0.22s ease;
+}
+.oc-scrim.open { opacity: 1; }
+.oc-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2000 !important;
+  width: 45vw; min-width: 420px; max-width: 980px;
+  display: flex; flex-direction: column;
+  background: #faf6ef;
+  border-left: 1px solid rgba(44,62,80,0.12);
+  box-shadow: -10px 0 38px rgba(44,62,80,0.18);
+  transform: translateX(102%);
+  transition: transform 0.26s cubic-bezier(.22,.61,.36,1);
+}
+.oc-drawer.open { transform: translateX(0); }
+.oc-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(44,62,80,0.12);
+  background: #f5efe0;
+}
+.oc-name {
+  flex: 1 1 auto; min-width: 0;
+  font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
+  font-size: 0.84rem; color: #2c3e50;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oc-gh {
+  flex: 0 0 auto;
+  padding: 5px 11px; border-radius: 999px;
+  background: #b8945a; color: #1c2c3a; text-decoration: none;
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid rgba(44,62,80,0.18);
+}
+.oc-gh:hover { background: #a8854b; color: #1c2c3a; text-decoration: none; }
+.oc-close {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  background: transparent; border: 1px solid rgba(44,62,80,0.22);
+  color: #2c3e50; cursor: pointer; font-size: 18px; line-height: 1;
+}
+.oc-close:hover { background: rgba(44,62,80,0.08); }
+.oc-body { flex: 1 1 auto; overflow: auto; padding: 14px 16px; }
+.oc-body pre {
+  margin: 0; background: #f8f3e3; border: 1px solid rgba(44,62,80,0.10);
+  border-radius: 6px; padding: 14px;
+  font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
+  font-size: 12.5px; line-height: 1.55; overflow-x: auto;
+}
+.oc-state {
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem;
+  color: #6a7784; padding: 20px 4px;
+}
+/* Markdown rendered inside the drawer, matching .ol-blog */
+.oc-md { font-family: 'Source Sans 3', sans-serif; font-size: 15px; line-height: 1.65; color: #2c3e50; }
+.oc-md h1, .oc-md h2, .oc-md h3 { font-family: 'Playfair Display', Georgia, serif; color: #2c3e50; margin: 20px 0 8px; }
+.oc-md h1 { font-size: 1.5rem; } .oc-md h2 { font-size: 1.25rem; } .oc-md h3 { font-size: 1.05rem; }
+.oc-md p, .oc-md li { margin: 0 0 10px; }
+.oc-md code { background: rgba(184,148,90,0.14); padding: 1px 5px; border-radius: 4px;
+  font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 0.92em; }
+.oc-md pre code { background: transparent; padding: 0; }
+.oc-md a { color: #8c6f3e; }
+.oc-md table { border-collapse: collapse; font-size: 0.86rem; margin: 10px 0; }
+.oc-md th, .oc-md td { border: 1px solid rgba(44,62,80,0.14); padding: 5px 9px; text-align: left; }
+/* Syntax colours drawn from the site palette, so no theme stylesheet is needed */
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #7a3a3a; font-weight: 600; }
+.hljs-string, .hljs-attr { color: #4a7a52; }
+.hljs-number, .hljs-literal { color: #b8945a; }
+.hljs-comment { color: #8a9099; font-style: italic; }
+.hljs-title, .hljs-name, .hljs-section { color: #2c3e50; font-weight: 600; }
+.hljs-meta, .hljs-type { color: #6a8eb8; }
+
+/* Storyboard */
+.sb-modal {
+  position: fixed; inset: 4vh 4vw; z-index: 2000 !important;
+  display: flex; flex-direction: column;
+  background: #faf6ef; border: 1px solid rgba(44,62,80,0.12);
+  border-radius: 14px; box-shadow: 0 10px 38px rgba(44,62,80,0.22);
+  opacity: 0; transform: scale(.985);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.sb-modal.open { opacity: 1; transform: scale(1); }
+.sb-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid rgba(44,62,80,0.12);
+}
+.sb-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; font-weight: 600; color: #2c3e50; }
+.sb-sub { flex: 1 1 auto; font-family: 'Source Sans 3', sans-serif; font-size: 0.82rem; color: #6a7784; }
+.sb-grid {
+  flex: 1 1 auto; overflow: auto; padding: 14px 16px 18px;
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+.sb-cell {
+  border: 1px solid rgba(44,62,80,0.12); border-radius: 10px;
+  background: #fffdf8; padding: 0; cursor: pointer; overflow: hidden;
+  text-align: left; font-family: 'Source Sans 3', sans-serif;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.sb-cell:hover, .sb-cell:focus-visible {
+  transform: translateY(-2px); border-color: #b8945a;
+  box-shadow: 0 6px 18px rgba(44,62,80,0.14);
+}
+.sb-cell img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #f0e9d8; }
+.sb-cap { padding: 7px 9px 9px; }
+.sb-n { font-size: 0.7rem; font-weight: 700; color: #8c6f3e; letter-spacing: .04em; }
+.sb-t { font-size: 0.8rem; color: #2c3e50; line-height: 1.25; }
+
+@media (max-width: 900px) {
+  .oc-drawer { width: 100%; min-width: 0; max-width: none; border-left: 0; }
+  .sb-modal { inset: 0; border-radius: 0; }
+  .sb-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
 /* Floating nav button (top of page) */
 .ol-top-nav {
   display: flex; flex-wrap: wrap; gap: 8px;
@@ -761,6 +877,7 @@ ul.task-list li input[type="checkbox"] {
     <div class="oh-panel" id="ohp-the-story">
     <a class="oh-item" href="#ol-blog" title="Technical deep dive"><svg class="oh-ico" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg><span class="oh-label">Technical deep dive</span></a>
     <a class="oh-item" href="#od-viewer" title="Slide deck"><svg class="oh-ico" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span class="oh-label">Slide deck</span></a>
+    <button class="oh-item oh-item-btn" type="button" id="oh-storyboard" title="Storyboard"><svg class="oh-ico" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg><span class="oh-label">Storyboard</span></button>
     </div>
   </div>
   <div class="oh-group" data-group="dashboard">
@@ -812,6 +929,25 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
 </nav>
+
+<div class="oc-drawer" id="oc-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="File viewer">
+  <div class="oc-head">
+    <span class="oc-name" id="oc-name"></span>
+    <a class="oc-gh" id="oc-gh" href="#" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    <button class="oc-close" id="oc-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="oc-body" id="oc-body"></div>
+</div>
+<div class="oc-scrim" id="oc-scrim" hidden=""></div>
+
+<div class="sb-modal" id="sb-modal" hidden="" aria-hidden="true" aria-label="Storyboard">
+  <div class="sb-head">
+    <span class="sb-title">Storyboard</span>
+    <span class="sb-sub" id="sb-count"></span>
+    <button class="oc-close" id="sb-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="sb-grid" id="sb-grid"></div>
+</div>
 
 <script>
 // The hub: collapsible sections, remembered in localStorage, plus placement.
@@ -915,6 +1051,149 @@ ul.task-list li input[type="checkbox"] {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+</script>
+
+<script>
+// Code drawer + storyboard. Both sit over the page; neither touches the story
+// viewer's own state beyond the goTo hook it exposes.
+(function () {
+  var REPO = 'merna-s-saad/mgta457-olist';
+  var BLOB = 'https://github.com/' + REPO + '/blob/main/';
+  var RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+  var LANG = { sql:'sql', json:'json', sh:'bash', bash:'bash', py:'python', js:'javascript', yml:'yaml', yaml:'yaml' };
+
+  // cdnjs, loaded on first use. Same savedDefine guard as GSAP: these are UMD
+  // bundles and will bind to AMD define if Quarto has left one around.
+  var libs = null;
+  function loadLibs() {
+    if (libs) return libs;
+    libs = new Promise(function (resolve) {
+      var saved = window.define; window.define = undefined;
+      var left = 2, done = function () { if (--left === 0) { window.define = saved; resolve(); } };
+      [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'],
+       ['https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js']].forEach(function (u) {
+        var el = document.createElement('script');
+        el.src = u[0]; el.onload = done; el.onerror = done;
+        document.head.appendChild(el);
+      });
+    });
+    return libs;
+  }
+
+  var drawer = document.getElementById('oc-drawer');
+  var scrim  = document.getElementById('oc-scrim');
+  var body   = document.getElementById('oc-body');
+  var nameEl = document.getElementById('oc-name');
+  var ghEl   = document.getElementById('oc-gh');
+  var sb     = document.getElementById('sb-modal');
+  var sbGrid = document.getElementById('sb-grid');
+
+  // #quarto-content has a transform (fadeInUp, fill-mode both), which would
+  // make it the containing block for these fixed overlays. Move them to body
+  // so inset: 0 and 45vw mean the viewport.
+  [scrim, drawer, sb].forEach(function (el) { if (el && el.parentNode !== document.body) document.body.appendChild(el); });
+
+  function anyOpen() { return drawer.classList.contains('open') || sb.classList.contains('open'); }
+  function showScrim(on) {
+    if (on) { scrim.hidden = false; requestAnimationFrame(function () { scrim.classList.add('open'); }); }
+    else { scrim.classList.remove('open'); setTimeout(function () { if (!anyOpen()) scrim.hidden = true; }, 230); }
+  }
+  function closeAll() {
+    drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+    sb.classList.remove('open'); sb.setAttribute('aria-hidden', 'true');
+    setTimeout(function () { if (!sb.classList.contains('open')) sb.hidden = true; }, 220);
+    showScrim(false);
+  }
+
+  // ---- code drawer --------------------------------------------------------
+  function openFile(blobUrl) {
+    var path = blobUrl.slice(BLOB.length);
+    var ext = (path.split('.').pop() || '').toLowerCase();
+    nameEl.textContent = path;
+    ghEl.href = blobUrl;
+    body.innerHTML = '<div class="oc-state">Loading ' + path + ' ...</div>';
+    drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+    showScrim(true);
+
+    fetch(RAW + path).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (text) {
+      return loadLibs().then(function () {
+        if (ext === 'md' && window.marked) {
+          var d = document.createElement('div');
+          d.className = 'oc-md';
+          d.innerHTML = window.marked.parse(text);
+          body.innerHTML = ''; body.appendChild(d);
+        } else {
+          var pre = document.createElement('pre'), code = document.createElement('code');
+          code.textContent = text;
+          if (window.hljs) {
+            var lang = LANG[ext];
+            try {
+              code.innerHTML = lang ? window.hljs.highlight(text, { language: lang }).value
+                                    : window.hljs.highlightAuto(text).value;
+            } catch (e) { code.textContent = text; }
+          }
+          pre.appendChild(code); body.innerHTML = ''; body.appendChild(pre);
+        }
+      });
+    }).catch(function () {
+      // Could not fetch: hand the reader over to GitHub rather than fail quietly.
+      closeAll();
+      window.open(blobUrl, '_blank', 'noopener');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a.oh-item') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf(BLOB) !== 0) return;      // repo root and externals behave normally
+    e.preventDefault();
+    openFile(href);
+  });
+
+  // ---- storyboard ---------------------------------------------------------
+  function titleOf(webp) {
+    var m = /^olist-beat-[0-9]+[a-z]?-(.+)\.webp$/.exec(webp);
+    var t = m ? m[1].replace(/-/g, ' ') : webp;
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function buildGrid() {
+    if (sbGrid.childElementCount) return;
+    var panels = window.olPanels || [];
+    document.getElementById('sb-count').textContent = panels.length + ' panels';
+    panels.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.className = 'sb-cell'; b.type = 'button';
+      b.innerHTML = '<img src="../../assets/' + p.webp + '" alt="" loading="lazy">' +
+        '<div class="sb-cap"><div class="sb-n">' + (i + 1) + ' / ' + panels.length + '</div>' +
+        '<div class="sb-t">' + titleOf(p.webp) + '</div></div>';
+      b.addEventListener('click', function () {
+        closeAll();
+        if (window.olGoTo) window.olGoTo(i);
+        var v = document.getElementById('ol-viewer');
+        if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      sbGrid.appendChild(b);
+    });
+  }
+  var sbBtn = document.getElementById('oh-storyboard');
+  if (sbBtn) sbBtn.addEventListener('click', function () {
+    buildGrid();
+    sb.hidden = false; sb.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(function () { sb.classList.add('open'); });
+    showScrim(true);
+  });
+
+  document.getElementById('oc-close').addEventListener('click', closeAll);
+  document.getElementById('sb-close').addEventListener('click', closeAll);
+  scrim.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && anyOpen()) { closeAll(); e.preventDefault(); }
+  });
 })();
 </script>
 
@@ -1335,6 +1614,9 @@ function initOlistTheater() {
 
   // Sizing is pure CSS now (width-driven, no height cap), so there is no
   // measure-and-resize pass to run.
+
+  window.olPanels = panels;
+  window.olGoTo = goTo;
 
   preload(0); preload(1); preload(2);
   goTo(0);
