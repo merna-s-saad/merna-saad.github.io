@@ -261,7 +261,10 @@ ul.task-list li input[type="checkbox"] {
   }
 }
 
-/* ===== Code drawer and storyboard ====================================== */
+/* ===== Code drawer and storyboard ======================================
+   The drawer deliberately drops the site palette and wears GitHub's file
+   view instead: white page, grey header bar, line-number gutter and the
+   official highlight.js github theme, loaded on first open. */
 .oc-scrim {
   position: fixed; inset: 0; z-index: 1990 !important;
   background: rgba(28,44,58,0.34);
@@ -270,70 +273,80 @@ ul.task-list li input[type="checkbox"] {
 .oc-scrim.open { opacity: 1; }
 .oc-drawer {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 2000 !important;
-  width: 45vw; min-width: 420px; max-width: 980px;
+  width: 80vw; min-width: 420px;
   display: flex; flex-direction: column;
-  background: #faf6ef;
-  border-left: 1px solid rgba(44,62,80,0.12);
-  box-shadow: -10px 0 38px rgba(44,62,80,0.18);
+  background: #ffffff;
+  border-left: 1px solid #d1d9e0;
+  box-shadow: -10px 0 38px rgba(31,35,40,0.22);
   transform: translateX(102%);
   transition: transform 0.26s cubic-bezier(.22,.61,.36,1);
 }
 .oc-drawer.open { transform: translateX(0); }
+
+/* GitHub file header bar */
 .oc-head {
   display: flex; align-items: center; gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(44,62,80,0.12);
-  background: #f5efe0;
+  padding: 10px 16px;
+  background: #f6f8fa;
+  border-bottom: 1px solid #d1d9e0;
+  flex: 0 0 auto;
 }
 .oc-name {
-  flex: 1 1 auto; min-width: 0;
-  font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
-  font-size: 0.84rem; color: #2c3e50;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px; font-weight: 600; color: #1f2328;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.oc-gh {
+.oc-meta {
+  flex: 1 1 auto; min-width: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 12px; color: #59636e; white-space: nowrap;
+}
+.oc-gh, .oc-close {
   flex: 0 0 auto;
-  padding: 5px 11px; border-radius: 999px;
-  background: #b8945a; color: #1c2c3a; text-decoration: none;
-  font-family: 'Source Sans 3', sans-serif; font-size: 0.78rem; font-weight: 600;
-  border: 1px solid rgba(44,62,80,0.18);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 12px; font-weight: 500; line-height: 20px;
+  color: #24292f; background: #f6f8fa;
+  border: 1px solid rgba(31,35,40,0.15); border-radius: 6px;
+  padding: 3px 12px; text-decoration: none; cursor: pointer;
 }
-.oc-gh:hover { background: #a8854b; color: #1c2c3a; text-decoration: none; }
-.oc-close {
-  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
-  background: transparent; border: 1px solid rgba(44,62,80,0.22);
-  color: #2c3e50; cursor: pointer; font-size: 18px; line-height: 1;
-}
-.oc-close:hover { background: rgba(44,62,80,0.08); }
-.oc-body { flex: 1 1 auto; overflow: auto; padding: 14px 16px; }
-.oc-body pre {
-  margin: 0; background: #f8f3e3; border: 1px solid rgba(44,62,80,0.10);
-  border-radius: 6px; padding: 14px;
-  font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
-  font-size: 12.5px; line-height: 1.55; overflow-x: auto;
-}
+.oc-gh:hover, .oc-close:hover { background: #eef1f4; border-color: rgba(31,35,40,0.25); color: #24292f; text-decoration: none; }
+.oc-close { width: 28px; padding: 3px 0; text-align: center; font-size: 15px; }
+
+.oc-body { flex: 1 1 auto; overflow: auto; background: #ffffff; padding: 0; }
 .oc-state {
-  font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem;
-  color: #6a7784; padding: 20px 4px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 13px; color: #59636e; padding: 22px 18px;
 }
-/* Markdown rendered inside the drawer, matching .ol-blog */
-.oc-md { font-family: 'Source Sans 3', sans-serif; font-size: 15px; line-height: 1.65; color: #2c3e50; }
-.oc-md h1, .oc-md h2, .oc-md h3 { font-family: 'Playfair Display', Georgia, serif; color: #2c3e50; margin: 20px 0 8px; }
-.oc-md h1 { font-size: 1.5rem; } .oc-md h2 { font-size: 1.25rem; } .oc-md h3 { font-size: 1.05rem; }
-.oc-md p, .oc-md li { margin: 0 0 10px; }
-.oc-md code { background: rgba(184,148,90,0.14); padding: 1px 5px; border-radius: 4px;
-  font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 0.92em; }
-.oc-md pre code { background: transparent; padding: 0; }
-.oc-md a { color: #8c6f3e; }
-.oc-md table { border-collapse: collapse; font-size: 0.86rem; margin: 10px 0; }
-.oc-md th, .oc-md td { border: 1px solid rgba(44,62,80,0.14); padding: 5px 9px; text-align: left; }
-/* Syntax colours drawn from the site palette, so no theme stylesheet is needed */
-.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #7a3a3a; font-weight: 600; }
-.hljs-string, .hljs-attr { color: #4a7a52; }
-.hljs-number, .hljs-literal { color: #b8945a; }
-.hljs-comment { color: #8a9099; font-style: italic; }
-.hljs-title, .hljs-name, .hljs-section { color: #2c3e50; font-weight: 600; }
-.hljs-meta, .hljs-type { color: #6a8eb8; }
+
+/* Code: fixed gutter on the left, the code itself scrolls sideways */
+.gh-file { display: flex; align-items: stretch; min-height: 100%; }
+.gh-gutter {
+  flex: 0 0 auto; user-select: none;
+  padding: 8px 0; background: #ffffff;
+  border-right: 1px solid #d1d9e0;
+  text-align: right; color: #59636e;
+}
+.gh-gutter span {
+  display: block; padding: 0 10px 0 14px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px; line-height: 20px;
+}
+.gh-code {
+  flex: 1 1 auto; min-width: 0;
+  margin: 0; padding: 8px 0; overflow-x: auto; background: #ffffff;
+}
+.gh-code code {
+  display: block; padding: 0 16px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px; line-height: 20px;
+  color: #1f2328; background: transparent;
+  white-space: pre;            /* no wrapping: scroll instead of cutting off */
+}
+/* GitHub's own theme does the colours; just make sure nothing is italic */
+.oc-body .hljs, .oc-body .hljs * { font-style: normal !important; }
+
+/* Markdown gets GitHub's README treatment */
+.oc-body .markdown-body { padding: 24px 28px; max-width: 1012px; }
 
 /* Storyboard */
 .sb-modal {
@@ -933,6 +946,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="oc-drawer" id="oc-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="File viewer">
   <div class="oc-head">
     <span class="oc-name" id="oc-name"></span>
+    <span class="oc-meta" id="oc-meta"></span>
     <a class="oc-gh" id="oc-gh" href="#" target="_blank" rel="noopener noreferrer">View on GitHub</a>
     <button class="oc-close" id="oc-close" type="button" aria-label="Close">×</button>
   </div>
@@ -1069,6 +1083,13 @@ ul.task-list li input[type="checkbox"] {
   function loadLibs() {
     if (libs) return libs;
     libs = new Promise(function (resolve) {
+      [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'],
+       ['https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-light.min.css']
+      ].forEach(function (u) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = u[0];
+        document.head.appendChild(l);
+      });
       var saved = window.define; window.define = undefined;
       var left = 2, done = function () { if (--left === 0) { window.define = saved; resolve(); } };
       [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'],
@@ -1086,6 +1107,7 @@ ul.task-list li input[type="checkbox"] {
   var body   = document.getElementById('oc-body');
   var nameEl = document.getElementById('oc-name');
   var ghEl   = document.getElementById('oc-gh');
+  var metaEl = document.getElementById('oc-meta');
   var sb     = document.getElementById('sb-modal');
   var sbGrid = document.getElementById('sb-grid');
 
@@ -1112,6 +1134,7 @@ ul.task-list li input[type="checkbox"] {
     var ext = (path.split('.').pop() || '').toLowerCase();
     nameEl.textContent = path;
     ghEl.href = blobUrl;
+    metaEl.textContent = '';
     body.innerHTML = '<div class="oc-state">Loading ' + path + ' ...</div>';
     drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
     showScrim(true);
@@ -1121,13 +1144,26 @@ ul.task-list li input[type="checkbox"] {
       return r.text();
     }).then(function (text) {
       return loadLibs().then(function () {
+        var lines = text.split('\n');
+        var bytes = (window.Blob ? new Blob([text]).size : text.length);
+        var kb = bytes < 1024 ? bytes + ' Bytes' : (bytes / 1024).toFixed(1) + ' KB';
+        metaEl.textContent = lines.length + ' lines \u00b7 ' + kb;
+
         if (ext === 'md' && window.marked) {
           var d = document.createElement('div');
-          d.className = 'oc-md';
+          d.className = 'markdown-body';
           d.innerHTML = window.marked.parse(text);
           body.innerHTML = ''; body.appendChild(d);
         } else {
-          var pre = document.createElement('pre'), code = document.createElement('code');
+          var wrap = document.createElement('div'); wrap.className = 'gh-file';
+          var gut = document.createElement('div'); gut.className = 'gh-gutter';
+          var n = lines.length;
+          if (!text || text.slice(-1) === '\n') n = Math.max(1, n - 1);
+          var frag = '';
+          for (var i = 1; i <= n; i++) frag += '<span>' + i + '</span>';
+          gut.innerHTML = frag;
+          var pre = document.createElement('pre'); pre.className = 'gh-code hljs';
+          var code = document.createElement('code');
           code.textContent = text;
           if (window.hljs) {
             var lang = LANG[ext];
@@ -1136,7 +1172,9 @@ ul.task-list li input[type="checkbox"] {
                                     : window.hljs.highlightAuto(text).value;
             } catch (e) { code.textContent = text; }
           }
-          pre.appendChild(code); body.innerHTML = ''; body.appendChild(pre);
+          pre.appendChild(code);
+          wrap.appendChild(gut); wrap.appendChild(pre);
+          body.innerHTML = ''; body.appendChild(wrap);
         }
       });
     }).catch(function () {
