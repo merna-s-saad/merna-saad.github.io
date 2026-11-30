@@ -67,7 +67,7 @@
     "href": "projects/olist/index.html#for-the-curious",
     "title": "Arrives Friday",
     "section": "For the curious",
-    "text": "For the curious\nThis is the talk behind the story: the thirteen slides we presented for MGTA 457, rebuilt as animated web slides. Every number is the one our pipeline calculated in SQL.\nThe deck runs on its own below. Click the arrows, or use the left and right arrow keys once it is the panel you are looking at.\n\n  Open the live Databricks dashboard\n  Requires access to the course Databricks workspace.\n  Open the Tableau dashboard\n  Public on Tableau Public, no login needed."
+    "text": "For the curious\nThis is the talk behind the story: the thirteen slides we presented for MGTA 457, rebuilt as animated web slides. Every number is the one our pipeline calculated in SQL.\nThe deck runs on its own below. Click the arrows, or use the left and right arrow keys once it is the panel you are looking at.\n\n  \n    Open the live Databricks dashboard\n    Requires access to the course Databricks workspace.\n  \n  \n    Open the Tableau dashboard\n    Public on Tableau Public, no login needed."
   },
   {
     "objectID": "Saad_Merna-customer_segmentation.html#section",
