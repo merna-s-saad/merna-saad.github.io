@@ -196,6 +196,26 @@ html-math-method: mathjax
   color: #1f2328; background: transparent;
   white-space: pre;            /* no wrapping: scroll instead of cutting off */
 }
+/* The site styles bare <pre>/<code> (beige fill, gold left border, radius).
+   Inside the drawer we want GitHub's plain white page, so reset it here with
+   enough weight to win, scoped so nothing outside the drawer is touched. */
+.oc-drawer pre.gh-code,
+.oc-drawer .gh-code {
+  background: #ffffff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  color: #1f2328 !important;
+}
+.oc-drawer .gh-code code,
+.oc-drawer pre.gh-code code {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #1f2328;
+}
+.oc-drawer .gh-gutter { background: #ffffff !important; }
 /* GitHub's own theme does the colours; just make sure nothing is italic */
 .oc-body .hljs, .oc-body .hljs * { font-style: normal !important; }
 
