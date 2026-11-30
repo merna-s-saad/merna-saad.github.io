@@ -22,6 +22,20 @@ html-math-method: mathjax
 
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 
+<script>
+// Tableau's embedding API is an ES module and defines custom elements. The
+// savedDefine guard is the same one GSAP needs: Quarto leaves an AMD define
+// around that UMD bundles will otherwise bind to.
+(function () {
+  var saved = window.define; window.define = undefined;
+  var t = document.createElement('script');
+  t.type = 'module';
+  t.src = 'https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js';
+  t.onload = t.onerror = function () { window.define = saved; };
+  document.head.appendChild(t);
+})();
+</script>
+
 <link rel="preload" as="image" href="../../assets/olist-beat-01-arrives-friday.webp" type="image/webp">
 <link rel="preload" as="image" href="../../assets/olist-beat-02-the-olist-office.webp" type="image/webp">
 <link rel="preload" as="image" href="../../assets/olist-beat-03-the-promise-machine.webp" type="image/webp">
@@ -115,112 +129,118 @@ html-math-method: mathjax
   }
 }
 
-/* ===== Code drawer and storyboard ======================================
-   The drawer deliberately drops the site palette and wears GitHub's file
-   view instead: white page, grey header bar, line-number gutter and the
-   official highlight.js github theme, loaded on first open. */
-.oc-scrim {
-  position: fixed; inset: 0; z-index: 1990 !important;
-  background: rgba(28,44,58,0.34);
-  opacity: 0; transition: opacity 0.22s ease;
-}
+/* ===== Code drawer: github.com file page, dark ========================= */
+.oc-scrim { position: fixed; inset: 0; z-index: 1990 !important;
+  background: rgba(1,4,9,0.6); opacity: 0; transition: opacity .22s ease; }
 .oc-scrim.open { opacity: 1; }
 .oc-drawer {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 2000 !important;
-  width: 80vw; min-width: 420px;
+  width: 88vw; min-width: 420px;
   display: flex; flex-direction: column;
-  background: #ffffff;
-  border-left: 1px solid #d1d9e0;
-  box-shadow: -10px 0 38px rgba(31,35,40,0.22);
-  transform: translateX(102%);
-  transition: transform 0.26s cubic-bezier(.22,.61,.36,1);
+  background: #0d1117; color: #e6edf3;
+  border-left: 1px solid #30363d;
+  box-shadow: -10px 0 38px rgba(1,4,9,0.5);
+  transform: translateX(102%); transition: transform .26s cubic-bezier(.22,.61,.36,1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Noto Sans, Helvetica, Arial, sans-serif;
 }
 .oc-drawer.open { transform: translateX(0); }
+.ghx-spacer { flex: 1 1 auto; }
 
-/* GitHub file header bar */
-.oc-head {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 16px;
-  background: #f6f8fa;
-  border-bottom: 1px solid #d1d9e0;
-  flex: 0 0 auto;
-}
-.oc-name {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 13px; font-weight: 600; color: #1f2328;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.oc-meta {
-  flex: 1 1 auto; min-width: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 12px; color: #59636e; white-space: nowrap;
-}
-.oc-gh, .oc-close {
-  flex: 0 0 auto;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 12px; font-weight: 500; line-height: 20px;
-  color: #24292f; background: #f6f8fa;
-  border: 1px solid rgba(31,35,40,0.15); border-radius: 6px;
-  padding: 3px 12px; text-decoration: none; cursor: pointer;
-}
-.oc-gh:hover, .oc-close:hover { background: #eef1f4; border-color: rgba(31,35,40,0.25); color: #24292f; text-decoration: none; }
-.oc-close { width: 28px; padding: 3px 0; text-align: center; font-size: 15px; }
+.ghx-top { display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-bottom: 1px solid #30363d; flex: 0 0 auto; }
+.ghx-crumb { font-size: 14px; color: #e6edf3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghx-crumb a { color: #4493f8; text-decoration: none; }
+.ghx-crumb a:hover { text-decoration: underline; }
+.ghx-crumb .sep { color: #8d96a0; margin: 0 4px; }
+.ghx-crumb .cur { font-weight: 600; }
 
-.oc-body { flex: 1 1 auto; overflow: auto; background: #ffffff; padding: 0; }
-.oc-state {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 13px; color: #59636e; padding: 22px 18px;
+.ghx-icon {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 28px; padding: 3px 8px;
+  color: #e6edf3; background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+  font-size: 12px; cursor: pointer; text-decoration: none;
 }
+.ghx-icon:hover { background: #30363d; color: #e6edf3; text-decoration: none; }
+.oc-gh {
+  padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  color: #ffffff; background: #238636; border: 1px solid rgba(240,246,252,0.1); text-decoration: none;
+}
+.oc-gh:hover { background: #29903b; color: #fff; text-decoration: none; }
+.oc-close {
+  width: 28px; height: 28px; border-radius: 6px; font-size: 16px; line-height: 1;
+  color: #e6edf3; background: #21262d; border: 1px solid #30363d; cursor: pointer;
+}
+.oc-close:hover { background: #30363d; }
 
-/* Code: fixed gutter on the left, the code itself scrolls sideways */
+.ghx-main { flex: 1 1 auto; display: flex; min-height: 0; }
+.ghx-side { flex: 0 0 260px; border-right: 1px solid #30363d; display: flex; flex-direction: column; min-height: 0; }
+.ghx-side-h { padding: 10px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #30363d; }
+.ghx-tree { overflow: auto; padding: 6px 6px 14px; font-size: 13px; }
+.ghx-folder > .ghx-row { font-weight: 500; }
+.ghx-row {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 4px 8px; border-radius: 6px; cursor: pointer;
+  background: none; border: 0; color: #e6edf3; text-align: left;
+  font: inherit; line-height: 20px;
+}
+.ghx-row:hover { background: #21262d; }
+.ghx-row.is-cur { background: #1f6feb33; color: #e6edf3; font-weight: 600; }
+.ghx-row svg { flex: 0 0 16px; color: #8d96a0; }
+.ghx-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghx-kids { margin-left: 12px; border-left: 1px solid #21262d; padding-left: 4px; }
+.ghx-folder.closed > .ghx-kids { display: none; }
+.ghx-folder.closed > .ghx-row .chev { transform: rotate(-90deg); }
+.chev { transition: transform .15s ease; }
+
+.ghx-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.ghx-commit {
+  display: flex; align-items: center; gap: 8px; min-height: 42px;
+  padding: 8px 16px; border-bottom: 1px solid #30363d; font-size: 12px; color: #8d96a0;
+}
+.ghx-commit img { width: 20px; height: 20px; border-radius: 50%; }
+.ghx-commit .who { color: #e6edf3; font-weight: 600; }
+.ghx-commit .msg { color: #e6edf3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghx-commit .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.ghx-tool {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-bottom: 1px solid #30363d; font-size: 12px; color: #8d96a0;
+}
+.ghx-tabs { display: inline-flex; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
+.ghx-tab { padding: 3px 12px; font-size: 12px; color: #e6edf3; background: #0d1117; text-decoration: none; }
+.ghx-tab.is-on { background: #21262d; font-weight: 600; }
+.ghx-tab:hover { background: #30363d; color: #e6edf3; text-decoration: none; }
+.oc-meta { color: #8d96a0; white-space: nowrap; }
+
+.oc-body { flex: 1 1 auto; overflow: auto; background: #0d1117; }
+.oc-state { font-size: 13px; color: #8d96a0; padding: 22px 18px; }
 .gh-file { display: flex; align-items: stretch; min-height: 100%; }
-.gh-gutter {
-  flex: 0 0 auto; user-select: none;
-  padding: 8px 0; background: #ffffff;
-  border-right: 1px solid #d1d9e0;
-  text-align: right; color: #59636e;
+.gh-gutter { flex: 0 0 auto; user-select: none; padding: 8px 0;
+  background: #0d1117; border-right: 1px solid #30363d; text-align: right; color: #6e7681; }
+.gh-gutter span { display: block; padding: 0 10px 0 14px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 20px; }
+.gh-code { flex: 1 1 auto; min-width: 0; margin: 0; padding: 8px 0; overflow-x: auto; }
+.gh-code code { display: block; padding: 0 16px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 20px; white-space: pre; }
+/* The site styles bare pre/code; inside the drawer GitHub's dark page wins. */
+.oc-drawer pre.gh-code, .oc-drawer .gh-code {
+  background: #0d1117 !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; margin: 0 !important; color: #e6edf3 !important;
 }
-.gh-gutter span {
-  display: block; padding: 0 10px 0 14px;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 12px; line-height: 20px;
+.oc-drawer .gh-code code, .oc-drawer pre.gh-code code {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: #e6edf3;
 }
-.gh-code {
-  flex: 1 1 auto; min-width: 0;
-  margin: 0; padding: 8px 0; overflow-x: auto; background: #ffffff;
-}
-.gh-code code {
-  display: block; padding: 0 16px;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 12px; line-height: 20px;
-  color: #1f2328; background: transparent;
-  white-space: pre;            /* no wrapping: scroll instead of cutting off */
-}
-/* The site styles bare <pre>/<code> (beige fill, gold left border, radius).
-   Inside the drawer we want GitHub's plain white page, so reset it here with
-   enough weight to win, scoped so nothing outside the drawer is touched. */
-.oc-drawer pre.gh-code,
-.oc-drawer .gh-code {
-  background: #ffffff !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  margin: 0 !important;
-  color: #1f2328 !important;
-}
-.oc-drawer .gh-code code,
-.oc-drawer pre.gh-code code {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: #1f2328;
-}
-.oc-drawer .gh-gutter { background: #ffffff !important; }
-/* GitHub's own theme does the colours; just make sure nothing is italic */
+.oc-drawer .gh-gutter { background: #0d1117 !important; }
 .oc-body .hljs, .oc-body .hljs * { font-style: normal !important; }
+.oc-body .markdown-body { padding: 24px 28px; max-width: 1012px; background: #0d1117; }
 
-/* Markdown gets GitHub's README treatment */
-.oc-body .markdown-body { padding: 24px 28px; max-width: 1012px; }
+@media (max-width: 900px) {
+  .oc-drawer { width: 100%; min-width: 0; border-left: 0; }
+  .ghx-side { display: none; }
+  .ghx-commit .msg { display: none; }
+}
 
 /* Storyboard */
 .sb-modal {
@@ -262,6 +282,34 @@ html-math-method: mathjax
   .oc-drawer { width: 100%; min-width: 0; max-width: none; border-left: 0; }
   .sb-modal { inset: 0; border-radius: 0; }
   .sb-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+/* Tableau Public embed */
+.ol-tableau { margin: 2.5rem 0 0; }
+.ol-tableau-h {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600; font-size: 1.45rem; color: #2c3e50; margin: 0 0 6px;
+}
+.ol-tableau-note {
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem;
+  color: #6a7784; margin: 0 0 14px; max-width: 62ch;
+}
+.ol-viz-wrap {
+  width: 100%;
+  background: #faf6ef;
+  border: 1px solid rgba(44,62,80,0.08);
+  border-radius: 14px;
+  box-shadow: 0 10px 38px rgba(44,62,80,0.10);
+  padding: 10px; box-sizing: border-box; overflow: hidden;
+}
+.ol-viz-wrap tableau-viz, .ol-viz-wrap iframe {
+  width: 100% !important; display: block; border: 0;
+  min-height: 720px;
+}
+.ol-viz-link { display: inline-flex; margin-top: 14px; }
+@media (max-width: 900px) {
+  .ol-viz-wrap tableau-viz, .ol-viz-wrap iframe { min-height: 540px; }
+  .ol-tableau-h { font-size: 1.2rem; }
 }
 
 /* Floating nav button (top of page) */
@@ -774,6 +822,7 @@ html-math-method: mathjax
     </button>
     <div class="oh-panel" id="ohp-dashboard">
     <a class="oh-item" href="https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1ebb303b61f57b2dfab909175da7b/published?o=7474659884819720" target="_blank" rel="noopener noreferrer" title="Live Databricks dashboard"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg><span class="oh-label">Live Databricks dashboard</span></a>
+    <a class="oh-item" href="#ol-tableau" title="Tableau dashboard"><svg class="oh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg><span class="oh-label">Tableau dashboard</span></a>
     </div>
   </div>
   <div class="oh-group" data-group="pipeline-sql">
@@ -818,13 +867,40 @@ html-math-method: mathjax
 </nav>
 
 <div class="oc-drawer" id="oc-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="File viewer">
-  <div class="oc-head">
-    <span class="oc-name" id="oc-name"></span>
-    <span class="oc-meta" id="oc-meta"></span>
+  <div class="ghx-top">
+    <nav class="ghx-crumb" id="ghx-crumb" aria-label="Breadcrumb"></nav>
+    <button class="ghx-icon" id="ghx-copypath" type="button" title="Copy path" aria-label="Copy path">
+      <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>
+    </button>
+    <span class="ghx-spacer"></span>
     <a class="oc-gh" id="oc-gh" href="#" target="_blank" rel="noopener noreferrer">View on GitHub</a>
     <button class="oc-close" id="oc-close" type="button" aria-label="Close">&times;</button>
   </div>
-  <div class="oc-body" id="oc-body"></div>
+  <div class="ghx-main">
+    <div class="ghx-side" id="ghx-side">
+      <div class="ghx-side-h">Files</div>
+      <div class="ghx-tree" id="ghx-tree"><div class="oc-state">Loading tree ...</div></div>
+    </div>
+    <div class="ghx-pane">
+      <div class="ghx-commit" id="ghx-commit"></div>
+      <div class="ghx-tool">
+        <div class="ghx-tabs">
+          <span class="ghx-tab is-on">Code</span>
+          <a class="ghx-tab" id="ghx-blame" href="#" target="_blank" rel="noopener noreferrer">Blame</a>
+        </div>
+        <span class="oc-meta" id="oc-meta"></span>
+        <span class="ghx-spacer"></span>
+        <a class="ghx-icon" id="ghx-raw" href="#" target="_blank" rel="noopener noreferrer" title="Raw">Raw</a>
+        <button class="ghx-icon" id="ghx-copy" type="button" title="Copy file" aria-label="Copy file">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>
+        </button>
+        <a class="ghx-icon" id="ghx-dl" href="#" download title="Download" aria-label="Download">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06Z"/></svg>
+        </a>
+      </div>
+      <div class="oc-body" id="oc-body"></div>
+    </div>
+  </div>
 </div>
 <div class="oc-scrim" id="oc-scrim" hidden></div>
 
@@ -916,12 +992,16 @@ html-math-method: mathjax
       var cbTop = cb ? cb.getBoundingClientRect().top : 0;
       // Taller than the window? Stop pinning and let it scroll with the page.
       var tall = hub.offsetHeight + 24 > window.innerHeight - floor;
+      var gap = parseFloat(getComputedStyle(hub).getPropertyValue('--oh-gap')) || 18;
       if (tall) {
+        var padL = cb ? parseFloat(getComputedStyle(cb).paddingLeft) || 0 : 0;
         hub.style.position = 'absolute';
         hub.style.top = Math.round(vTop - cbTop) + 'px';
+        hub.style.left = Math.round(gap - padL) + 'px';
       } else {
         hub.style.position = 'fixed';
         hub.style.top = Math.round(Math.max(floor, vTop) - cbTop) + 'px';
+        hub.style.left = gap + 'px';
       }
     }
 
@@ -957,8 +1037,8 @@ html-math-method: mathjax
   function loadLibs() {
     if (libs) return libs;
     libs = new Promise(function (resolve) {
-      [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'],
-       ['https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-light.min.css']
+      [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'],
+       ['https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-dark.min.css']
       ].forEach(function (u) {
         var l = document.createElement('link');
         l.rel = 'stylesheet'; l.href = u[0];
@@ -982,6 +1062,16 @@ html-math-method: mathjax
   var nameEl = document.getElementById('oc-name');
   var ghEl   = document.getElementById('oc-gh');
   var metaEl = document.getElementById('oc-meta');
+  var crumbEl= document.getElementById('ghx-crumb');
+  var treeEl = document.getElementById('ghx-tree');
+  var commitEl=document.getElementById('ghx-commit');
+  var rawEl  = document.getElementById('ghx-raw');
+  var dlEl   = document.getElementById('ghx-dl');
+  var blameEl= document.getElementById('ghx-blame');
+  var API    = 'https://api.github.com/repos/' + REPO;
+  var curPath = '';
+  var treeLoaded = false;
+  var fileText = '';
   var sb     = document.getElementById('sb-modal');
   var sbGrid = document.getElementById('sb-grid');
 
@@ -1002,12 +1092,134 @@ html-math-method: mathjax
     showScrim(false);
   }
 
+
+  // ---- GitHub chrome ------------------------------------------------------
+  function ago(iso) {
+    var s = Math.max(1, (Date.now() - new Date(iso).getTime()) / 1000);
+    var u = [[31536000,'year'],[2592000,'month'],[604800,'week'],[86400,'day'],[3600,'hour'],[60,'minute']];
+    for (var i = 0; i < u.length; i++) {
+      if (s >= u[i][0]) { var n = Math.floor(s / u[i][0]); return n + ' ' + u[i][1] + (n > 1 ? 's' : '') + ' ago'; }
+    }
+    return 'just now';
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) {
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+
+  function setCrumb(path) {
+    var parts = path.split('/');
+    var html = '<a href="' + BLOB.replace('/blob/main/','') + '" target="_blank" rel="noopener noreferrer">mgta457-olist</a>';
+    var acc = '';
+    parts.forEach(function (seg, i) {
+      acc += (i ? '/' : '') + seg;
+      html += '<span class="sep">/</span>';
+      html += (i === parts.length - 1)
+        ? '<span class="cur">' + esc(seg) + '</span>'
+        : '<a href="https://github.com/' + REPO + '/tree/main/' + acc + '" target="_blank" rel="noopener noreferrer">' + esc(seg) + '</a>';
+    });
+    crumbEl.innerHTML = html;
+  }
+
+  function loadCommit(path) {
+    commitEl.innerHTML = '<span>Loading commit ...</span>';
+    fetch(API + '/commits?path=' + encodeURIComponent(path) + '&per_page=1')
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var c = j && j[0]; if (!c) throw 0;
+        var av = (c.author && c.author.avatar_url) || '';
+        commitEl.innerHTML =
+          (av ? '<img src="' + av + '" alt="">' : '') +
+          '<span class="who">' + esc(c.commit.author.name) + '</span>' +
+          '<span class="msg">' + esc(c.commit.message.split('\n')[0]) + '</span>' +
+          '<span class="ghx-spacer"></span>' +
+          '<span class="hash">' + c.sha.slice(0, 7) + '</span>' +
+          '<span>' + ago(c.commit.author.date) + '</span>';
+      })
+      .catch(function () {
+        // 60 requests an hour per IP unauthenticated; just drop the bar.
+        commitEl.innerHTML = '<span>Latest commit unavailable</span>';
+      });
+  }
+
+  var FOLD = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3h-6.5a.25.25 0 0 1-.2-.1l-.9-1.2A1.75 1.75 0 0 0 5.25 1Z"/></svg>';
+  var FILEI= '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm8.75-.25v2.5c0 .138.112.25.25.25h2.5Z"/></svg>';
+  var CHEV = '<svg class="chev" viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M12.78 6.22a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L3.22 7.28a.75.75 0 0 1 1.06-1.06L8 9.94l3.72-3.72a.75.75 0 0 1 1.06 0Z"/></svg>';
+
+  function buildTree() {
+    if (treeLoaded) { markCurrent(); return; }
+    fetch(API + '/git/trees/main?recursive=1')
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var root = {};
+        j.tree.forEach(function (e) {
+          var segs = e.path.split('/'), node = root;
+          segs.forEach(function (sg, i) {
+            var leaf = (i === segs.length - 1) && e.type === 'blob';
+            node[sg] = node[sg] || { __leaf: leaf, __path: segs.slice(0, i + 1).join('/'), __kids: {} };
+            node = node[sg].__kids;
+          });
+        });
+        function render(obj, depth) {
+          var names = Object.keys(obj).sort(function (a, b) {
+            var fa = obj[a].__leaf, fb = obj[b].__leaf;
+            return fa === fb ? a.localeCompare(b) : (fa ? 1 : -1);
+          });
+          var html = '';
+          names.forEach(function (nm) {
+            var n = obj[nm];
+            if (n.__leaf) {
+              html += '<button class="ghx-row ghx-f" type="button" data-path="' + n.__path + '">' +
+                      FILEI + '<span class="nm">' + esc(nm) + '</span></button>';
+            } else {
+              html += '<div class="ghx-folder' + (depth > 0 ? ' closed' : ' closed') + '">' +
+                      '<button class="ghx-row ghx-d" type="button">' + CHEV + FOLD +
+                      '<span class="nm">' + esc(nm) + '</span></button>' +
+                      '<div class="ghx-kids">' + render(n.__kids, depth + 1) + '</div></div>';
+            }
+          });
+          return html;
+        }
+        treeEl.innerHTML = render(root, 0);
+        treeLoaded = true;
+        treeEl.querySelectorAll('.ghx-d').forEach(function (b) {
+          b.addEventListener('click', function () { b.parentElement.classList.toggle('closed'); });
+        });
+        treeEl.querySelectorAll('.ghx-f').forEach(function (b) {
+          b.addEventListener('click', function () { openFile(BLOB + b.dataset.path); });
+        });
+        markCurrent();
+      })
+      .catch(function () { treeEl.innerHTML = '<div class="oc-state">File tree unavailable</div>'; });
+  }
+
+  function markCurrent() {
+    treeEl.querySelectorAll('.ghx-f').forEach(function (b) {
+      var on = b.dataset.path === curPath;
+      b.classList.toggle('is-cur', on);
+      if (on) for (var n = b.parentElement; n && n !== treeEl; n = n.parentElement)
+        if (n.classList && n.classList.contains('ghx-folder')) n.classList.remove('closed');
+    });
+  }
+
+  function copy(text, btn) {
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+      .then(function () { var t = btn.getAttribute('title'); btn.setAttribute('title', 'Copied');
+                          setTimeout(function () { btn.setAttribute('title', t); }, 1200); })
+      .catch(function () {});
+  }
+
   // ---- code drawer --------------------------------------------------------
   function openFile(blobUrl) {
     var path = blobUrl.slice(BLOB.length);
     var ext = (path.split('.').pop() || '').toLowerCase();
-    nameEl.textContent = path;
+    curPath = path;
+    setCrumb(path);
     ghEl.href = blobUrl;
+    rawEl.href = RAW + path;
+    dlEl.href = RAW + path; dlEl.setAttribute('download', path.split('/').pop());
+    blameEl.href = 'https://github.com/' + REPO + '/blame/main/' + path;
+    loadCommit(path);
+    buildTree();
+    markCurrent();
     metaEl.textContent = '';
     body.innerHTML = '<div class="oc-state">Loading ' + path + ' ...</div>';
     drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
@@ -1020,8 +1232,12 @@ html-math-method: mathjax
       return loadLibs().then(function () {
         var lines = text.split('\n');
         var bytes = (window.Blob ? new Blob([text]).size : text.length);
-        var kb = bytes < 1024 ? bytes + ' Bytes' : (bytes / 1024).toFixed(1) + ' KB';
-        metaEl.textContent = lines.length + ' lines \u00b7 ' + kb;
+        var kb = bytes < 1024 ? bytes + ' Bytes' : (bytes / 1024).toFixed(2) + ' KB';
+        var loc = lines.filter(function (x) { return x.trim() !== ''; }).length;
+        // GitHub does not count the trailing newline as a line.
+        var shown = (text && text.slice(-1) === '\n') ? lines.length - 1 : lines.length;
+        fileText = text;
+        metaEl.textContent = shown + ' lines (' + loc + ' loc) \u00b7 ' + kb;
 
         if (ext === 'md' && window.marked) {
           var d = document.createElement('div');
@@ -1100,6 +1316,8 @@ html-math-method: mathjax
     showScrim(true);
   });
 
+  document.getElementById('ghx-copypath').addEventListener('click', function () { copy(curPath, this); });
+  document.getElementById('ghx-copy').addEventListener('click', function () { copy(fileText, this); });
   document.getElementById('oc-close').addEventListener('click', closeAll);
   document.getElementById('sb-close').addEventListener('click', closeAll);
   scrim.addEventListener('click', closeAll);
@@ -1551,6 +1769,7 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
   <a class="ol-skip-anim ol-skip-deep" href="https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1ebb303b61f57b2dfab909175da7b/published?o=7474659884819720" target="_blank" rel="noopener noreferrer">Open the live Databricks dashboard</a>
   <p class="ol-dash-note">Requires access to the course Databricks workspace.</p>
 </div>
+
 ```
 
 :::
@@ -2461,6 +2680,19 @@ function initOlistDeck() {
 if (typeof gsap !== 'undefined') { initOlistDeck(); }
 else { document.addEventListener('gsap-ready', initOlistDeck); }
 </script>
+```
+
+```{=html}
+<div class="ol-tableau" id="ol-tableau">
+  <h3 class="ol-tableau-h">Tableau dashboard</h3>
+  <p class="ol-tableau-note">The same delivery promise story, built again in Tableau Public. Open to anyone, no workspace login needed.</p>
+  <div class="ol-viz-wrap">
+    <tableau-viz id="ol-viz"
+      src="https://public.tableau.com/views/OlistDeliveryPromises/OlistDeliveryPromises"
+      toolbar="bottom" hide-tabs></tableau-viz>
+  </div>
+  <a class="ol-skip-anim ol-skip-deep ol-viz-link" href="https://public.tableau.com/app/profile/merna.saad/viz/OlistDeliveryPromises/OlistDeliveryPromises" target="_blank" rel="noopener noreferrer">Open on Tableau Public</a>
+</div>
 ```
 
 ::: {.ol-blog}
