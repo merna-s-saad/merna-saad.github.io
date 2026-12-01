@@ -1487,13 +1487,13 @@ function initOlistTheater() {
 { webp: 'olist-beat-13-silver-the-river.webp', mp4: 'olist-beat-13-silver-the-river.mp4', section: 'Because of that',
       note: "Silver is the river. 31 cleaning rules pan out the mud, and rows we can't trust go into a quarantine cart. And there were traps: promise dates with no time of day, a join that turns 99 thousand rows into 15 million, orders with two reviews, and deliveries that stop being recorded after August 2018." },
 { webp: 'olist-beat-14-gold-the-forge.webp', mp4: 'olist-beat-14-gold-the-forge.mp4', section: 'Because of that',
-      note: "Gold is the forge. The clean data becomes a star schema: one fact table per order and per item, with dimensions around it. Every weekly build runs 24 checks. If even one fails, nothing gets published." },
+      note: "Gold is the forge. The clean data becomes a star schema: one fact table per order and per item, with dimensions around it. Every weekly build runs 26 checks. If even one fails, nothing gets published." },
 { webp: 'olist-beat-14b-the-journey.webp', mp4: 'olist-beat-14b-the-journey.mp4', section: 'Because of that',
       note: "Here's the whole journey in one picture. Bronze keeps the raw data exactly as delivered. Silver cleans it and sets aside what we can't trust. Gold makes it ready to answer questions. Every dashboard and every Genie answer starts from Gold." },
 { webp: 'olist-beat-14c-the-real-pipeline.webp', mp4: 'olist-beat-14c-the-real-pipeline.mp4', section: 'Because of that',
       note: "And here's what it really looks like in Databricks. Thirteen raw files land in Bronze. Silver applies 31 cleaning rules and quarantines what we can't trust. Gold is the star schema, checked by 24 tests on every weekly build. The dashboards and Genie read only from Gold." },
 { webp: 'olist-beat-14d-our-pipeline-in-10-steps.webp', section: 'Because of that',
-      note: "Here's the whole pipeline in ten steps. We ingest 13 files and keep them as Bronze tables. We profile every problem, apply 31 cleaning rules, and quarantine what we can't trust. Gold is the star schema, gated by 24 checks. Then come the dashboards and Genie, and every Monday a job rebuilds everything and an alert watches São Paulo to Rio." },
+      note: "Here's the whole pipeline in ten steps. We ingest 13 files and keep them as Bronze tables. We profile every problem, apply 31 cleaning rules, and quarantine what we can't trust. Gold is the star schema, gated by 26 checks. Then come the dashboards and Genie, and every Monday a job rebuilds everything and an alert watches São Paulo to Rio." },
     { webp: 'olist-beat-14e-one-number.webp', mp4: 'olist-beat-14e-one-number.mp4', section: 'Because of that',
       alt: "One agreed number on screen: 8.6 percent of promises broken, 4.29 stars kept against 2.18 broken.",
       note: "For the first time, one number everyone agrees on: 8.6 percent of orders break their promise. Kept promises average 4.29 stars, broken ones 2.18. Broken promises draw 36.7 percent of all one and two star reviews." },
@@ -2172,7 +2172,7 @@ function initOlistDeck() {
           { h: 'Bronze', c: '#3f6678', n: [['orders, order_items', '99,441 / 112,650'], ['payments, reviews', '103,886 / 99,224'], ['customers, sellers', '99,441 / 3,095'], ['geolocation', '1,000,163 rows'] ] },
           { h: 'Silver', c: '#2f6b7a', n: [['31 cleaning rules', 'typing and quarantine'], ['silver_orders', '99,441'], ['silver_order_items', '112,650'], ['quarantine', '30 rows set aside']] },
           { h: 'Gold', c: '#b8945a', n: [['fact_orders', '1 row per order'], ['fact_order_items', '1 row per item line'], ['dim_date, dim_state', '852 days / 27 states'], ['gold_routes', '409 routes, fix type']] },
-          { h: 'Metrics and checks', c: '#4a8098', n: [['delivery_metrics', 'the rates'], ['pipeline_checks', '24 checks, all pass'], ['design_doc_numbers', '56 of 56 match']] },
+          { h: 'Metrics and checks', c: '#4a8098', n: [['delivery_metrics', 'the rates'], ['pipeline_checks', '26 checks, all pass'], ['design_doc_numbers', '56 of 56 match']] },
           { h: 'Dashboards', c: '#2c3e50', n: [['1 What broken promises cost', 'Customer Experience'], ['2 Where promises break', 'Logistics, plus trust page'], ['3 Where local sellers help', 'Seller Acquisition'], ['Alert: SP to RJ', 'Mondays, at 2x the rate']] }
         ];
         var s = '<div class="od-pipe">';
@@ -2450,7 +2450,7 @@ function initOlistDeck() {
           data: [{ label: 'Northeast', value: 15.6, col: C.terra, note: '15.6%' }, { label: 'Rest of|Brazil', value: 7.8, col: C.blue, note: '7.8%' }]
         });
         return '<div class="od-row"><div class="od-col" style="flex:1.7">' + tbl +
-          '<p class="od-caption">Twenty-four checks run on every build. Ten of them are shown. All pass.</p>' +
+          '<p class="od-caption">Twenty-six checks run on every build. Ten of them are shown. All pass.</p>' +
           '</div><div class="od-col">' +
           '<div class="od-kpis" style="flex-direction:column">' +
           kpi(24, 'Pipeline checks, all passing') +
@@ -2471,7 +2471,7 @@ function initOlistDeck() {
     // 10
     { title: 'A pipeline Olist could run every week',
       html: function () {
-        var steps = ['Silver', 'Gold', '24 checks', 'Gate', 'Dashboards'];
+        var steps = ['Silver', 'Gold', '26 checks', 'Gate', 'Dashboards'];
         var W = 640, H = 200, cx = 86, gap = (W - 120) / (steps.length - 1);
         var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="od-svg">';
         s += '<path data-draw d="M 60,96 L ' + (60 + gap * 4) + ',96" fill="none" stroke="' + C.brass + '" stroke-width="2" stroke-dasharray="0"/>';
@@ -2494,7 +2494,7 @@ function initOlistDeck() {
           '</svg>';
 
         return '<div class="od-row"><div class="od-col">' + s +
-          '<p class="od-caption">One job rebuilds everything from Silver to the dashboard views every Monday morning, then refreshes the three dashboards. If any of the 24 checks fails, the job stops before the refresh and emails us, so the published dashboards keep their last good results.</p>' +
+          '<p class="od-caption">One job rebuilds everything from Silver to the dashboard views every Monday morning, then refreshes the three dashboards. If any of the 26 checks fails, the job stops before the refresh and emails us, so the published dashboards keep their last good results.</p>' +
           '<div class="od-kpis">' + kpi(9, 'Primary keys declared in Unity Catalog') + kpi(15, 'Foreign keys declared') + '</div>' +
           '</div><div class="od-col">' + G +
           '<p class="od-caption">An alert watches Sao Paulo to Rio: every Monday it checks whether the route breaks twice the national rate. Looking back, it would have fired from November 2017 to March 2018. Today it reads 0.87.</p>' +
@@ -2664,7 +2664,7 @@ else { document.addEventListener('gsap-ready', initOlistDeck); }
 
 ::: {.ol-blog}
 
-The slides above carry the same numbers as the talk. The pipeline, the 31 cleaning rules, the 24 checks and the weekly job all live in the project repo, and the three dashboards and the Genie space run in Databricks.
+The slides above carry the same numbers as the talk. The pipeline, the 31 cleaning rules, the 26 checks and the weekly job all live in the project repo, and the three dashboards and the Genie space run in Databricks.
 
 <a href="#ol-skip-deep" class="ol-blog-back">&uarr; Back to top</a>
 
