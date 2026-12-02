@@ -486,6 +486,8 @@ html-math-method: mathjax
   border-top: 1px solid rgba(184,148,90,0.25);
   box-sizing: border-box;
 }
+.od-viewer:fullscreen .ol-notes,
+.od-viewer:-webkit-full-screen .ol-notes,
 .ol-viewer:fullscreen .ol-notes,
 .ol-viewer:-webkit-full-screen .ol-notes {
   background: rgba(44,62,80,0.55);
@@ -498,6 +500,8 @@ html-math-method: mathjax
   font-size: 14px;
   padding: 8px 44px 8px 18px;
 }
+.od-viewer:fullscreen .ol-notes-close,
+.od-viewer:-webkit-full-screen .ol-notes-close,
 .ol-viewer:fullscreen .ol-notes-close,
 .ol-viewer:-webkit-full-screen .ol-notes-close {
   color: #faf6ef; border-color: rgba(250,246,239,0.4);
@@ -1760,6 +1764,7 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
       <h3 class="od-title" id="od-title"></h3>
     </div>
     <div class="od-controls">
+      <button class="ol-ctrl-btn" id="od-notes-toggle" title="Toggle notes (N)">Hide notes</button>
       <button class="od-btn" id="od-prev" disabled aria-label="Previous slide">
         <svg class="od-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
@@ -1779,6 +1784,12 @@ The deck runs on its own below. Click the arrows, or use the left and right arro
       </svg>
     </button>
     <div class="od-stage" id="od-stage"></div>
+  </div>
+  <div class="ol-chrome-row od-notes-row">
+    <div class="ol-notes" id="od-notes">
+      <span id="od-notes-text"></span>
+      <button class="ol-notes-close" id="od-notes-close" aria-label="Hide notes" title="Hide notes">×</button>
+    </div>
   </div>
   <div class="od-dots" id="od-dots"></div>
   <div class="od-progress"><div class="od-progress-fill" id="od-progress"></div></div>
@@ -2136,6 +2147,7 @@ function initOlistDeck() {
   var SLIDES = [
     // 1
     { title: 'Where Olist breaks its delivery promise, and what to fix first',
+      note: "Olist is a Brazilian marketplace for small shops, and every order comes with a promised delivery date. We asked three questions. Where does Olist break that promise? What does a broken promise cost? And what should Olist fix first? We built the whole answer in Databricks, from the raw files to three dashboards, and every number you will see is calculated in SQL.",
       html: function () {
         return '<p class="od-lead od-r">Every Olist customer sees a promised delivery date at checkout. We asked three questions.</p>' +
           '<div class="od-cards">' +
@@ -2149,6 +2161,7 @@ function initOlistDeck() {
 
     // 2
     { title: 'One promise, three datasets',
+      note: "Three datasets from two publishers: the Olist marketplace, about 100 thousand orders from 2016 to 2018; the Olist marketing funnel, the sellers who asked to join; and IBGE, for each state's population. We judge a promise only once its day has passed inside the data. That gives 95,901 judged orders, and 8.6% of them, about 1 in 12, broke their promise.",
       html: function () {
         return '<div class="od-cards">' +
           '<div class="od-card od-r"><span class="od-owner">Kaggle</span><h4>Olist marketplace</h4><p>About one hundred thousand orders, 2016 to 2018.</p></div>' +
@@ -2166,6 +2179,7 @@ function initOlistDeck() {
 
     // 3
     { title: 'From 13 files to three dashboards',
+      note: "Sources, Bronze, Silver, Gold, metrics and checks, then dashboards. Bronze holds the 13 files as downloaded. Silver applies 31 rules. Gold is the star schema. The metric view holds the rates, so the dashboards do no calculation at all.",
       html: function () {
         var cols = [
           { h: 'Sources', c: '#5d7a8a', n: [['Olist marketplace', '9 CSV, Kaggle'], ['Olist funnel', '2 CSV, Kaggle'], ['IBGE', '2 JSON, public API']] },
@@ -2192,6 +2206,7 @@ function initOlistDeck() {
 
     // 4
     { title: 'Four traps the data set for us',
+      note: "Four traps would have changed our answer. One: the promised date has no time of day, so comparing timestamps calls 1,292 on time deliveries late. We compare days. Two: wrong grain. Joining items to payments adds 4.6% to item value, and joining customers to raw locations turns 99,441 rows into 15 million. Three: 547 orders have more than one review, so we keep the latest. Four: deliveries stop being recorded after August 2018, so we only judge promises due by August 31.",
       html: function () {
         return '<p class="od-lead od-r">Four problems would have changed our answer.</p>' +
           '<div class="od-cards">' +
@@ -2211,6 +2226,7 @@ function initOlistDeck() {
 
     // 5
     { title: 'Broken promises draw a third of the bad reviews',
+      note: "8.6% of judged orders break their promise, but they sit behind 36.7% of one and two star reviews. Kept promises average 4.29 stars, broken ones 2.18. The score holds while parcels arrive early, then falls right after the promised day. And at the same delivery time, late orders score lower in every band.",
       html: function () {
         var kept = C.muteSolid, broke = C.terra;
         var left = vbars({
@@ -2257,6 +2273,7 @@ function initOlistDeck() {
 
     // 6
     { title: 'One route breaks more promises than the next nine together',
+      note: "Ranked by excess broken promises. São Paulo to Rio: 8,071 orders, 17.1% broken, 678 above expected. The next nine together: 637. Five of the top ten go into the Northeast.",
       html: function () {
         var rows = [
           [1, 'SP to RJ', '8,071', '17.1', '678', 'Both', 1],
@@ -2308,6 +2325,7 @@ function initOlistDeck() {
 
     // 7
     { title: 'Two kinds of fix, and a promise 3 days later is not one',
+      note: "Some routes break promises all year and need a lasting fix. Others break in busy months: November 2017, February and March 2018 hold 22% of orders but 43% of broken promises. Promising three days later only moves us from 8.6% to 6.6%. And 72.2% of late parcels reached the carrier on time, against 92.3% of on time ones, so the delay is mostly after the handover.",
       html: function () {
         // monthly series, Jan 2017 to Aug 2018, three drawn lines plus faint others
         var W = 700, H = 250, padL = 42, padB = 44, padT = 16, padR = 10;
@@ -2368,6 +2386,7 @@ function initOlistDeck() {
 
     // 8
     { title: 'Rio: high demand, few sellers per resident',
+      note: "Rio buys 56 orders per 100,000 residents, third after São Paulo at 72 and the Federal District at 57. But it has 8.5 active sellers per million against 35, and 91.5% of its single seller orders come from another state. A Rio seller delivers in a median 5 days; from São Paulo it takes 13.",
       html: function () {
         var W = 640, H = 270, padL = 44, padB = 48, padT = 16, padR = 12;
         var dots = [[4.5, 5.2], [6, 4.8], [7, 5.5], [8, 11.5], [9, 20.2], [9.5, 13.5], [10, 16.8], [10.5, 17.2], [11, 18.6], [12, 12.8], [13, 14.2], [8.5, 22.5], [6.5, 19.6], [17, 14.8], [20, 7.9], [22, 9.2], [25, 8.6], [31, 5.4], [34, 7.9], [38, 12.2], [39, 10.1], [43, 5.1], [57, 8.3], [71.7, 5.6]];
@@ -2427,6 +2446,7 @@ function initOlistDeck() {
 
     // 9
     { title: 'Can we trust it? Every check is on the dashboard',
+      note: "Twenty six checks run on every build, and all pass. Three rows set aside out of 415,201. All 56 design document numbers recomputed from Gold, all matching. And the fairness check: the Northeast gets worse service, 15.6% against 7.8%, and we show it with its margin.",
       html: function () {
         var checks = [
           ['orders: raw = silver + quarantine', 'raw 99,441, silver 99,441, quarantine 0'],
@@ -2470,6 +2490,7 @@ function initOlistDeck() {
 
     // 10
     { title: 'A pipeline Olist could run every week',
+      note: "Every Monday one job builds Silver and Gold into staging with MERGE upserts and runs all 26 checks there. Only a full pass is published to the schema the dashboards read. 9 primary keys and 15 foreign keys are declared in Unity Catalog. And an alert watches São Paulo to Rio against twice the national rate.",
       html: function () {
         var steps = ['Silver', 'Gold', '26 checks', 'Gate', 'Dashboards'];
         var W = 640, H = 200, cx = 86, gap = (W - 120) / (steps.length - 1);
@@ -2510,6 +2531,7 @@ function initOlistDeck() {
 
     // 11
     { title: 'Ask Olist: plain-English questions, tested answers',
+      note: "Genie answers from the metric view and shows its SQL. 11 test questions with known answers, 11 of 11 right since one fix to its instructions.",
       html: function () {
         return '<p class="od-lead od-r">Managers will have questions we did not chart. Ask Olist, our Genie space, answers them in plain English from the same metric view as the dashboards, and shows the SQL it ran.</p>' +
           '<div class="od-ask" id="od-typed"></div>' +
@@ -2537,6 +2559,7 @@ function initOlistDeck() {
 
     // 12
     { title: 'What Olist should do next',
+      note: "One action for each reader. Customer Experience: test a delay notice with a new date, sent before the review survey to customers whose parcel will miss. Logistics: review the carrier and transit days on São Paulo to Rio first, and book extra capacity before the busy months. Seller Acquisition: run a measured recruiting pilot in Rio, and check that local sellers really deliver faster for the same products.",
       html: function () {
         return '<p class="od-lead od-r">Three actions, one per reader.</p>' +
           '<div class="od-cards">' +
@@ -2552,6 +2575,7 @@ function initOlistDeck() {
 
     // 13
     { title: 'What the data cannot tell us',
+      note: "Four honest limits. These are correlations, not causes. The data has no carrier name or tracking, so why São Paulo to Rio breaks is a question for Olist's carriers. We found the busy months in the same data, so that rule must be checked on new months. And deliveries stop after August 2018, so what we deliver is a pipeline that reruns on new data, not a list for today. Thank you, we are happy to take questions.",
       html: function () {
         return '<p class="od-lead od-r">Four limits.</p>' +
           '<div class="od-cards">' +
@@ -2579,6 +2603,20 @@ function initOlistDeck() {
   });
   var dots = dotsBar.querySelectorAll('.od-dot');
 
+  var odNotesEl = document.getElementById('od-notes');
+  var odNotesText = document.getElementById('od-notes-text');
+  var odNotesClose = document.getElementById('od-notes-close');
+  var odNotesToggle = document.getElementById('od-notes-toggle');
+  var odNotesVisible = true;
+  function setOdNotesVisible(v) {
+    odNotesVisible = v;
+    if (!odNotesEl || !odNotesToggle) return;
+    odNotesEl.classList.toggle('hidden', !v);
+    odNotesToggle.textContent = v ? 'Hide notes' : 'Show notes';
+  }
+  if (odNotesClose) odNotesClose.addEventListener('click', function () { setOdNotesVisible(false); });
+  if (odNotesToggle) odNotesToggle.addEventListener('click', function () { setOdNotesVisible(!odNotesVisible); });
+
   function render(n) {
     var s = SLIDES[n];
     if (hasGsap) gsap.killTweensOf(stage.querySelectorAll('*'));
@@ -2595,6 +2633,7 @@ function initOlistDeck() {
     var s = SLIDES[n];
     titleEl.textContent = s.title;
     counterEl.textContent = (n + 1) + ' / ' + SLIDES.length;
+    if (odNotesText) odNotesText.textContent = s.note || '';
     prevBtn.disabled = (n === 0);
     nextBtn.disabled = (n === SLIDES.length - 1);
     progressEl.style.width = (((n + 1) / SLIDES.length) * 100) + '%';
@@ -2651,6 +2690,7 @@ function initOlistDeck() {
       if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
       else if (e.key === 'ArrowLeft') { goTo(current - 1); e.preventDefault(); }
       else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
+      else if (e.key === 'n' || e.key === 'N') { setOdNotesVisible(!odNotesVisible); e.preventDefault(); }
     }
   });
 
