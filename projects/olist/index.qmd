@@ -1230,11 +1230,37 @@ html-math-method: mathjax
     if (on) { scrim.hidden = false; requestAnimationFrame(function () { scrim.classList.add('open'); }); }
     else { scrim.classList.remove('open'); setTimeout(function () { if (!anyOpen()) scrim.hidden = true; }, 230); }
   }
+  // A fullscreen element renders only its own subtree, so a drawer sitting on
+  // <body> opens behind the fullscreen deck and is never painted. Move it in
+  // while fullscreen, put it back when it closes or fullscreen ends. The
+  // presentation stays fullscreen throughout.
+  function fsEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function hostInFullscreen() {
+    var host = fsEl();
+    if (!host || host === document.body || host.contains(drawer)) return;
+    host.appendChild(scrim);
+    host.appendChild(drawer);
+  }
+  function restoreToBody() {
+    if (drawer.parentNode === document.body) return;
+    document.body.appendChild(scrim);
+    document.body.appendChild(drawer);
+  }
+  function onFsChange() {
+    if (fsEl()) { if (anyOpen()) hostInFullscreen(); } else { restoreToBody(); }
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
   function closeAll() {
     drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
     sb.classList.remove('open'); sb.setAttribute('aria-hidden', 'true');
     setTimeout(function () { if (!sb.classList.contains('open')) sb.hidden = true; }, 220);
     showScrim(false);
+    // Let the slide-out finish before the node moves, or it would jump.
+    setTimeout(function () { if (!anyOpen()) restoreToBody(); }, 300);
   }
 
 
@@ -1389,6 +1415,7 @@ html-math-method: mathjax
     markCurrent();
     metaEl.textContent = '';
     body.innerHTML = '<div class="oc-state">Loading ' + path + ' ...</div>';
+    hostInFullscreen();
     drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
     showScrim(true);
 
@@ -2944,7 +2971,7 @@ function initOlistDeck() {
   var DESIGN_W = 1280, DESIGN_H = 720;
   // Fit one slide's content to the stage: up to 1.5x where there is slack,
   // smaller where it would overflow. Measured, not guessed, on every render.
-  var FIT_MAX = 1.35, FIT_MIN = 0.5;
+  var FIT_MAX = 1.15, FIT_MIN = 0.5;
 
   // Tiles and Sources chips open the matching repo file in the page's own code
   // viewer. Each handler stops the event, so a tile never advances the slide;
@@ -3024,6 +3051,17 @@ function initOlistDeck() {
       fit.style.transform = ''; fit.style.width = ''; return;
     }
     fit.style.transform = 'none'; fit.style.width = '';
+    // In fullscreen the whole scene carries scale(--od-scale), so a bounding
+    // rect comes back in screen pixels while clientWidth stays in layout
+    // pixels. Everything below compares layout pixels, so divide the rects by
+    // that ambient factor; without it the fit measured itself twice as roomy
+    // as it really was and every slide pinned to FIT_MAX.
+    var sr = scene.getBoundingClientRect();
+    var amb = (sr.width > 0 && scene.clientWidth > 0) ? sr.width / scene.clientWidth : 1;
+    function measure() {
+      var b = fit.getBoundingClientRect();
+      return { w: b.width / amb, h: b.height / amb };
+    }
     // Measure the scene's content box. In fullscreen it carries 34px/40px of
     // padding, so the border box would be too wide and the slide would spill.
     var cs = getComputedStyle(scene);
@@ -3032,33 +3070,29 @@ function initOlistDeck() {
     var head = scene.querySelector('.od-head-block');
     var availH = scene.clientHeight
       - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0)
-      - (head ? head.getBoundingClientRect().height + 10 : 0) - 20;
+      - (head ? head.getBoundingClientRect().height / amb + 10 : 0) - 20;
     if (availH <= 0 || availW <= 0) return;
     // Lay the slide out narrower, then scale it up so it fills the card. The
     // width has to shrink first or the scale can never exceed 1.
     fit.style.width = (availW / FIT_MAX) + 'px';
-    var r = fit.getBoundingClientRect();
-    var k = (r.height && r.width)
-      ? Math.min(FIT_MAX, availH / r.height, availW / r.width) : 1;
+    var r = measure();
+    var k = (r.h && r.w) ? Math.min(FIT_MAX, availH / r.h, availW / r.w) : 1;
     if (k < 1) {
       fit.style.width = availW + 'px';
-      r = fit.getBoundingClientRect();
-      k = Math.max(FIT_MIN, Math.min(1, availH / r.height, availW / r.width));
+      r = measure();
+      k = Math.max(FIT_MIN, Math.min(1, availH / r.h, availW / r.w));
     } else {
       fit.style.width = (availW / k) + 'px';
       // Tables, the pipeline strip and the charts have an intrinsic minimum
       // width, so the box can come back wider than asked. Re-measure and take
       // the smaller factor rather than letting it spill.
-      r = fit.getBoundingClientRect();
-      k = Math.min(k, availW / r.width, availH / r.height);
+      r = measure();
+      k = Math.min(k, availW / r.w, availH / r.h);
     }
-    // Grow downward from the top, then nudge down by half the leftover so the
-    // slide sits balanced. With a centred origin the scaled box grew upward and
-    // covered the question heading.
-    r = fit.getBoundingClientRect();
-    var offset = 0;  // sit under the heading, not centred in the leftover space
+    // Grow downward from the top so the slide sits under its question heading.
+    // With a centred origin the scaled box grew upward and covered it.
     fit.style.transformOrigin = '50% 0%';
-    fit.style.transform = 'translateY(' + offset.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+    fit.style.transform = 'scale(' + k.toFixed(4) + ')';
   }
 
   function fitScene() {
