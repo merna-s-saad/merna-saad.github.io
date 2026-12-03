@@ -135,17 +135,29 @@ html-math-method: mathjax
   }
 }
 
-/* ===== Code drawer: github.com file page, dark ========================= */
+/* ===== Code drawer: the github.com file page, in the site's paper ======= */
 .oc-scrim { position: fixed; inset: 0; z-index: 1990 !important;
-  background: rgba(1,4,9,0.6); opacity: 0; transition: opacity .22s ease; }
+  background: rgba(44,62,80,0.45); opacity: 0; transition: opacity .22s ease; }
 .oc-scrim.open { opacity: 1; }
 .oc-drawer {
+  /* One set of tokens for the whole drawer, built from the site palette.
+     styles.css has no border token, so the divider is the navy at 14% that
+     the storyboard modal and the slide deck already use. --text-muted is
+     deliberately unused: 3.26:1 on this paper, under AA. */
+  --oc-paper: var(--cream-light);
+  --oc-panel: var(--cream);
+  --oc-ink: var(--text-primary);
+  --oc-ink-soft: var(--text-secondary);
+  --oc-line: rgba(44,62,80,0.14);
+  --oc-hover: var(--brass-subtle);
+  --oc-sel: rgba(184,148,90,0.18);
+  --oc-link: #0969da;                 /* GitHub Light link blue, 4.9:1 here */
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 2000 !important;
   width: 88vw; min-width: 420px;
   display: flex; flex-direction: column;
-  background: #0d1117; color: #e6edf3;
-  border-left: 1px solid #30363d;
-  box-shadow: -10px 0 38px rgba(1,4,9,0.5);
+  background: var(--oc-paper); color: var(--oc-ink);
+  border-left: 1px solid var(--oc-line);
+  box-shadow: -10px 0 38px rgba(44,62,80,0.22);
   transform: translateX(102%); transition: transform .26s cubic-bezier(.22,.61,.36,1);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Noto Sans, Helvetica, Arial, sans-serif;
 }
@@ -153,20 +165,22 @@ html-math-method: mathjax
 .ghx-spacer { flex: 1 1 auto; }
 
 .ghx-top { display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; border-bottom: 1px solid #30363d; flex: 0 0 auto; }
-.ghx-crumb { font-size: 14px; color: #e6edf3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ghx-crumb a { color: #4493f8; text-decoration: none; }
+  padding: 10px 16px; border-bottom: 1px solid var(--oc-line); flex: 0 0 auto;
+  background: var(--oc-panel); }
+.ghx-crumb { font-size: 14px; color: var(--oc-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghx-crumb a { color: var(--oc-link); text-decoration: none; }
 .ghx-crumb a:hover { text-decoration: underline; }
-.ghx-crumb .sep { color: #8d96a0; margin: 0 4px; }
+.ghx-crumb .sep { color: var(--oc-ink-soft); margin: 0 4px; }
 .ghx-crumb .cur { font-weight: 600; }
 
 .ghx-icon {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   min-height: 28px; padding: 3px 8px;
-  color: #e6edf3; background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+  color: var(--oc-ink); background: var(--oc-paper); border: 1px solid var(--oc-line); border-radius: 6px;
   font-size: 12px; cursor: pointer; text-decoration: none;
 }
-.ghx-icon:hover { background: #30363d; color: #e6edf3; text-decoration: none; }
+.ghx-icon:hover { background: var(--oc-hover); color: var(--oc-ink); text-decoration: none; }
+/* The one piece of GitHub's own colour that stays: the green call to action. */
 .oc-gh {
   padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
   color: #ffffff; background: #238636; border: 1px solid rgba(240,246,252,0.1); text-decoration: none;
@@ -174,26 +188,29 @@ html-math-method: mathjax
 .oc-gh:hover { background: #29903b; color: #fff; text-decoration: none; }
 .oc-close {
   width: 28px; height: 28px; border-radius: 6px; font-size: 16px; line-height: 1;
-  color: #e6edf3; background: #21262d; border: 1px solid #30363d; cursor: pointer;
+  color: var(--oc-ink); background: var(--oc-paper); border: 1px solid var(--oc-line); cursor: pointer;
 }
-.oc-close:hover { background: #30363d; }
+.oc-close:hover { background: var(--oc-hover); }
+.oc-drawer a:focus-visible, .oc-drawer button:focus-visible {
+  outline: 2px solid var(--brass); outline-offset: 2px;
+}
 
 .ghx-main { flex: 1 1 auto; display: flex; min-height: 0; }
-.ghx-side { flex: 0 0 260px; border-right: 1px solid #30363d; display: flex; flex-direction: column; min-height: 0; }
-.ghx-side-h { padding: 10px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #30363d; }
+.ghx-side { flex: 0 0 260px; border-right: 1px solid var(--oc-line); display: flex; flex-direction: column; min-height: 0; }
+.ghx-side-h { padding: 10px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--oc-line); }
 .ghx-tree { overflow: auto; padding: 6px 6px 14px; font-size: 13px; }
 .ghx-folder > .ghx-row { font-weight: 500; }
 .ghx-row {
   display: flex; align-items: center; gap: 6px; width: 100%;
   padding: 4px 8px; border-radius: 6px; cursor: pointer;
-  background: none; border: 0; color: #e6edf3; text-align: left;
+  background: none; border: 0; color: var(--oc-ink); text-align: left;
   font: inherit; line-height: 20px;
 }
-.ghx-row:hover { background: #21262d; }
-.ghx-row.is-cur { background: #1f6feb33; color: #e6edf3; font-weight: 600; }
-.ghx-row svg { flex: 0 0 16px; color: #8d96a0; }
+.ghx-row:hover { background: var(--oc-hover); }
+.ghx-row.is-cur { background: var(--oc-sel); color: var(--oc-ink); font-weight: 600; }
+.ghx-row svg { flex: 0 0 16px; color: var(--oc-ink-soft); }
 .ghx-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ghx-kids { margin-left: 12px; border-left: 1px solid #21262d; padding-left: 4px; }
+.ghx-kids { margin-left: 12px; border-left: 1px solid var(--oc-line); padding-left: 4px; }
 .ghx-folder.closed > .ghx-kids { display: none; }
 .ghx-folder.closed > .ghx-row .chev { transform: rotate(-90deg); }
 .chev { transition: transform .15s ease; }
@@ -201,28 +218,28 @@ html-math-method: mathjax
 .ghx-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .ghx-commit {
   display: flex; align-items: center; gap: 8px; min-height: 42px;
-  padding: 8px 16px; border-bottom: 1px solid #30363d; font-size: 12px; color: #8d96a0;
+  padding: 8px 16px; border-bottom: 1px solid var(--oc-line); font-size: 12px; color: var(--oc-ink-soft);
 }
 .ghx-commit img { width: 20px; height: 20px; border-radius: 50%; }
-.ghx-commit .who { color: #e6edf3; font-weight: 600; }
-.ghx-commit .msg { color: #e6edf3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghx-commit .who { color: var(--oc-ink); font-weight: 600; }
+.ghx-commit .msg { color: var(--oc-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ghx-commit .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
 .ghx-tool {
   display: flex; align-items: center; gap: 8px;
-  padding: 8px 16px; border-bottom: 1px solid #30363d; font-size: 12px; color: #8d96a0;
+  padding: 8px 16px; border-bottom: 1px solid var(--oc-line); font-size: 12px; color: var(--oc-ink-soft);
 }
-.ghx-tabs { display: inline-flex; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
-.ghx-tab { padding: 3px 12px; font-size: 12px; color: #e6edf3; background: #0d1117; text-decoration: none; }
-.ghx-tab.is-on { background: #21262d; font-weight: 600; }
-.ghx-tab:hover { background: #30363d; color: #e6edf3; text-decoration: none; }
-.oc-meta { color: #8d96a0; white-space: nowrap; }
+.ghx-tabs { display: inline-flex; border: 1px solid var(--oc-line); border-radius: 6px; overflow: hidden; }
+.ghx-tab { padding: 3px 12px; font-size: 12px; color: var(--oc-ink); background: var(--oc-paper); text-decoration: none; }
+.ghx-tab.is-on { background: var(--oc-sel); font-weight: 600; }
+.ghx-tab:hover { background: var(--oc-hover); color: var(--oc-ink); text-decoration: none; }
+.oc-meta { color: var(--oc-ink-soft); white-space: nowrap; }
 
-.oc-body { flex: 1 1 auto; overflow: auto; background: #0d1117; }
-.oc-state { font-size: 13px; color: #8d96a0; padding: 22px 18px; }
+.oc-body { flex: 1 1 auto; overflow: auto; background: var(--oc-paper); }
+.oc-state { font-size: 13px; color: var(--oc-ink-soft); padding: 22px 18px; }
 .gh-file { display: flex; align-items: stretch; min-height: 100%; }
 .gh-gutter { flex: 0 0 auto; user-select: none; padding: 8px 0;
-  background: #0d1117; border-right: 1px solid #30363d; text-align: right; color: #6e7681; }
+  background: var(--oc-panel); border-right: 1px solid var(--oc-line); text-align: right; color: var(--oc-ink-soft); }
 .gh-gutter span { display: block; padding: 0 10px 0 14px;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px; line-height: 20px; }
@@ -230,17 +247,30 @@ html-math-method: mathjax
 .gh-code code { display: block; padding: 0 16px;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px; line-height: 20px; white-space: pre; }
-/* The site styles bare pre/code; inside the drawer GitHub's dark page wins. */
+/* The site styles bare pre/code, so the drawer has to state its own. */
 .oc-drawer pre.gh-code, .oc-drawer .gh-code {
-  background: #0d1117 !important; border: 0 !important; border-radius: 0 !important;
-  box-shadow: none !important; margin: 0 !important; color: #e6edf3 !important;
+  background: var(--oc-paper) !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; margin: 0 !important; color: var(--oc-ink) !important;
 }
 .oc-drawer .gh-code code, .oc-drawer pre.gh-code code {
-  background: transparent !important; border: 0 !important; box-shadow: none !important; color: #e6edf3;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--oc-ink);
 }
-.oc-drawer .gh-gutter { background: #0d1117 !important; }
+.oc-drawer .gh-gutter { background: var(--oc-panel) !important; }
 .oc-body .hljs, .oc-body .hljs * { font-style: normal !important; }
-.oc-body .markdown-body { padding: 24px 28px; max-width: 1012px; background: #0d1117; }
+/* GitHub Light, loaded from the CDN, with the three tokens that fall under AA
+   on this paper lifted to GitHub's current primer values: keyword 4.32 to
+   5.05, built_in 3.29 to 4.75, name and tag 4.36 to 4.79. */
+.oc-body .hljs { background: transparent; color: var(--oc-ink); }
+.oc-body .hljs-doctag, .oc-body .hljs-keyword, .oc-body .hljs-meta .hljs-keyword,
+.oc-body .hljs-template-tag, .oc-body .hljs-template-variable, .oc-body .hljs-type,
+.oc-body .hljs-variable.language_ { color: #cf222e; }
+.oc-body .hljs-built_in, .oc-body .hljs-symbol { color: #bc4c00; }
+.oc-body .hljs-name, .oc-body .hljs-quote, .oc-body .hljs-selector-pseudo,
+.oc-body .hljs-selector-tag { color: #1a7f37; }
+.oc-body .markdown-body {
+  padding: 24px 28px; max-width: 1012px;
+  background: var(--oc-paper); color: var(--oc-ink);
+}
 /* Repo screenshots are far wider than the drawer, so keep them inside it. */
 .oc-body .markdown-body img { max-width: 100%; height: auto; }
 
@@ -248,6 +278,12 @@ html-math-method: mathjax
   .oc-drawer { width: 100%; min-width: 0; border-left: 0; }
   .ghx-side { display: none; }
   .ghx-commit .msg { display: none; }
+  /* At 390px both rows overflowed: the Code tab was clipped off the left edge
+     and the GitHub button broke onto two lines. Let them wrap instead, with
+     the breadcrumb on its own line above. */
+  .ghx-top, .ghx-tool { flex-wrap: wrap; row-gap: 6px; }
+  .ghx-crumb { flex: 1 1 100%; order: -1; }
+  .oc-meta { white-space: normal; }
 }
 
 /* Storyboard */
@@ -1220,8 +1256,8 @@ html-math-method: mathjax
   function loadLibs() {
     if (libs) return libs;
     libs = new Promise(function (resolve) {
-      [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'],
-       ['https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-dark.min.css']
+      [['https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'],
+       ['https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-light.min.css']
       ].forEach(function (u) {
         var l = document.createElement('link');
         l.rel = 'stylesheet'; l.href = u[0];
