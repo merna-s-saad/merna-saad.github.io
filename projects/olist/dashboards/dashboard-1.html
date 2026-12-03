@@ -17,6 +17,34 @@
 <body>
 <div class="d-wrap">
 
+  <button type="button" class="d-script-btn" id="d-script-btn"
+          aria-expanded="false" aria-controls="d-script-panel">Script</button>
+
+  <aside class="d-script" id="d-script-panel" role="region"
+         aria-labelledby="d-script-title" tabindex="-1" hidden>
+    <div class="d-script-head">
+      <h2 id="d-script-title">Talking script</h2>
+      <button type="button" class="d-script-close" id="d-script-close"
+              aria-label="Close the talking script">&times;</button>
+    </div>
+    <div class="d-script-body">
+      <h3>What this dashboard answers</h3>
+      <p>This dashboard is for the Head of Customer Experience. It answers: what does a broken promise cost us?</p>
+      <h3>The headline numbers</h3>
+      <p>8.6% of the orders we judge break their promise. That sounds small. But of all the orders with a one or two star review, 36.7% followed a broken promise. Kept promises average 4.29 stars. Broken ones average 2.18.</p>
+      <h3>Customer Insights: review score by days before or after the promised day</h3>
+      <p>This is the <strong>Customer Insights</strong> view: review score by days before or after the promised day. Early or on time, scores stay above 4. One to three days late, the score drops to about 3.3, and four to seven days late it is about 2.1. The cliff is the promised day itself.</p>
+      <h3>On time vs late, same delivery time</h3>
+      <p>Next to it, we compare orders delivered in the same week after purchase. In every band, the late ones score lower. So customers react to the broken promise, not only to slow delivery.</p>
+      <h3>Item Performance: broken promise rate by product category</h3>
+      <p>This is <strong>Item Performance</strong>: broken rate by product category. It has a hidden filter that viewers cannot change. It drops null or unknown categories and any category with under 100 orders, so a tiny category cannot top the chart by luck.</p>
+      <h3>Trend Line: broken promise rate by purchase month</h3>
+      <p>And this is the <strong>Trend Line</strong>: broken rate by month, for months with at least 500 orders.</p>
+      <h3>Reviews written before the parcel arrived</h3>
+      <p>One more number for the action later: 70% of late parcels with a review were reviewed before they arrived, and those reviews average 1.65 stars, against 3.72 after arrival.</p>
+    </div>
+  </aside>
+
   <div class="d-top">
     <a class="d-back" href="../index.html">&larr; Arrives Friday</a>
   </div>
@@ -343,6 +371,44 @@
     });
     draw();
   }).catch(function (e) { D.fail(String(e.message || e)); });
+})();
+</script>
+
+<script>
+/* Script panel: opens beside the dashboard on desktop, over it on a phone.
+   The charts are Vega-Lite with autosize resize, so a resize event is
+   dispatched after the width changes or they keep their old width. */
+(function () {
+  var btn = document.getElementById('d-script-btn');
+  var panel = document.getElementById('d-script-panel');
+  var closeBtn = document.getElementById('d-script-close');
+  if (!btn || !panel || !closeBtn) return;
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('script-open', open);
+    if (open) {
+      panel.focus();
+    } else {
+      btn.focus();
+    }
+    // let the layout settle, then tell the charts to refit
+    window.setTimeout(function () {
+      window.dispatchEvent(new Event('resize'));
+    }, 220);
+  }
+
+  btn.addEventListener('click', function () {
+    setOpen(panel.hidden);
+  });
+  closeBtn.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) {
+      setOpen(false);
+      e.preventDefault();
+    }
+  });
 })();
 </script>
 </body>

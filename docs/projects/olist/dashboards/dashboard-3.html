@@ -17,6 +17,26 @@
 <body>
 <div class="d-wrap">
 
+  <button type="button" class="d-script-btn" id="d-script-btn"
+          aria-expanded="false" aria-controls="d-script-panel">Script</button>
+
+  <aside class="d-script" id="d-script-panel" role="region"
+         aria-labelledby="d-script-title" tabindex="-1" hidden>
+    <div class="d-script-head">
+      <h2 id="d-script-title">Talking script</h2>
+      <button type="button" class="d-script-close" id="d-script-close"
+              aria-label="Close the talking script">&times;</button>
+    </div>
+    <div class="d-script-body">
+      <h3>States: orders per 100,000 residents vs broken-promise rate</h3>
+      <p>This is for the Head of Seller Acquisition. Each dot is a state: orders per 100,000 residents against broken rate. Rio stands out. It buys a lot, 56 orders per 100,000 residents, third in Brazil. But it has only 8.5 active sellers per million residents, against 35 in São Paulo.</p>
+      <h3>Local vs Sao Paulo sellers</h3>
+      <p>So 91.5% of Rio's single seller orders come from another state. For Rio customers, local sellers broke 7.7% of promises and delivered in a median of 5 days. São Paulo sellers broke 17.1% and took 13 days.</p>
+      <h3>Share of orders, sellers and funnel recruits, by state</h3>
+      <p>And the marketing funnel recruits where sellers already are. Rio has 12.7% of orders but got only 6.8% of the recruits who sold.</p>
+    </div>
+  </aside>
+
   <div class="d-top">
     <a class="d-back" href="../index.html">&larr; Arrives Friday</a>
   </div>
@@ -271,6 +291,44 @@
     });
     draw();
   }).catch(function (e) { D.fail(String(e.message || e)); });
+})();
+</script>
+
+<script>
+/* Script panel: opens beside the dashboard on desktop, over it on a phone.
+   The charts are Vega-Lite with autosize resize, so a resize event is
+   dispatched after the width changes or they keep their old width. */
+(function () {
+  var btn = document.getElementById('d-script-btn');
+  var panel = document.getElementById('d-script-panel');
+  var closeBtn = document.getElementById('d-script-close');
+  if (!btn || !panel || !closeBtn) return;
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('script-open', open);
+    if (open) {
+      panel.focus();
+    } else {
+      btn.focus();
+    }
+    // let the layout settle, then tell the charts to refit
+    window.setTimeout(function () {
+      window.dispatchEvent(new Event('resize'));
+    }, 220);
+  }
+
+  btn.addEventListener('click', function () {
+    setOpen(panel.hidden);
+  });
+  closeBtn.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) {
+      setOpen(false);
+      e.preventDefault();
+    }
+  });
 })();
 </script>
 </body>
