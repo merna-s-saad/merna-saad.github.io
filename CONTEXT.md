@@ -1,6 +1,6 @@
 # CONTEXT.md
 
-updated-at: 03c1545
+updated-at: 9b30eef
 
 The living snapshot of this project: what it is, how it is built, every standing
 decision, and the gotchas a future session needs. CONTEXT.md is the snapshot;
@@ -32,6 +32,10 @@ un club", "The analyst bakes bread", "Let us build something great together".
 3. **Never break the live posts.** `/projects/ab-testing/`,
    `/projects/charitable-giving/`, `/my-story/` and `/projects/olist/` all work.
    Verify the rendered page after any CSS or markup change.
+4. **Never change a number without a source in the team repo.** Merna has asked
+   for this explicitly and repeatedly.
+5. **Story panels 12 to 30 keep their exact order, numbers and content.** Only
+   panels 1 to 11 have ever been reordered.
 
 ## Tech stack
 
@@ -39,6 +43,7 @@ un club", "The analyst bakes bread", "Let us build something great together".
 - GSAP 3.12.5 from Cloudflare CDN for the story theaters
 - Vega-Lite 5.16.3 + Vega 5.25 + vega-embed 6.22 from jsDelivr, for the rebuilt
   dashboards only
+- `marked` + `highlight.js`, loaded on demand by the in-page code viewer
 - Python (pandas, statsmodels, pyreadstat) for the analysis posts
 - Fonts: Playfair Display (headings), Inter (body), Kalam (handwritten notes),
   Caveat (some Olist art)
@@ -81,9 +86,10 @@ by Merna: promise kept `#7FB8B0`, promise broken `#E8907E`, others `#A8C5A0`,
 
 ## The Olist project (MGTA 457 group work)
 
-Group: Merna, AJ, Ruby. The analysis lives in a separate repo
-(`MSBA_classes/MGTA_457`) with its own CONTEXT.md; this repo holds the public
-presentation of it.
+Group: Merna, AJ, Ruby. The analysis lives in the **team repo**,
+`rsm-aaljarallah/mgta457-olist`, branch `main`. This repo holds the public
+presentation of it. Merna's fork is no longer linked from anywhere on the site;
+every GitHub link and the in-page code viewer point at team `main`.
 
 Two public surfaces, kept in sync by hand:
 
@@ -105,9 +111,44 @@ any scripted edit on strings common to both.
 - A 30-panel story viewer (`ol-` prefix), `var panels = [...]`, innerHTML
   swapping on `#ol-stage`
 - A 13-slide deck (`od-` prefix), `var SLIDES = [...]`, rendered into `#od-stage`
-- A Project hub nav (`oh-` prefix) pinned at any scroll position
-- A technical deep dive blog section
-- As of 2026-12-02, three rebuilt dashboard pages under `dashboards/`
+- A Project hub nav (`oh-` prefix) pinned at any scroll position, 52 items in
+  6 groups, 51 of them carrying a hover/focus tooltip
+- An in-page code viewer (`oc-` / `ghx-` prefixes) that renders any file from
+  team `main` without leaving the page
+- A technical deep dive blog section (`#ol-blog`)
+- Three rebuilt dashboard pages under `dashboards/`
+
+### The 13 slides
+
+Each entry is `{title, q, eyebrow, note, html(), play()}`.
+
+- `eyebrow` is the uppercase section label: Overview, Data sources, Pipeline,
+  Data traps, Finding 1: cost, Finding 2: where, The easy fix, Why Rio, Trust
+  and checks, Weekly job, AI: Genie, Recommendations, Limits.
+- `q` is the question the slide answers, shown as the slide title inside the
+  card.
+- `note` is the speaker note, shown in the `.ol-notes` pill (N toggles it).
+- Tiles, number cards, pipeline nodes and route rows are clickable: they open
+  the matching repo file in the code viewer. Slide 3's three dashboard tiles
+  open the live Databricks links in a new tab instead.
+- Each slide ends with a **Sources** row of 1 to 3 chips, also opening files.
+- Every tile and chip calls `stopPropagation()`, so a click on one does not
+  advance the slide. Clicking empty space still does.
+
+### The in-page code viewer
+
+`#oc-drawer` and `#oc-scrim` sit at `<body>` level. A document-level click
+listener intercepts `a.oh-item` links whose href starts with `BLOB` and calls
+`openFile`; `window.olOpenCode(path)` is the deck's door into the same viewer.
+Binaries fall through to GitHub rather than being rendered as mojibake.
+Relative images in markdown are rewritten to `raw.githubusercontent.com` by
+`absolutizeMarkdownImages`, which also ignores GitHub's `width=...` title.
+
+**Fullscreen.** A fullscreen element renders only its own subtree, so a drawer
+on `<body>` opens behind the fullscreen deck and is never painted.
+`hostInFullscreen()` moves the drawer and scrim into the fullscreen element
+before opening, and `restoreToBody()` puts them back 300 ms after close and on
+`fullscreenchange`. The presentation never leaves fullscreen.
 
 ### GSAP theater pattern (reuse exactly)
 
@@ -120,9 +161,9 @@ any scripted edit on strings common to both.
    render all scenes into the DOM at once.
 5. IntersectionObserver threshold 0.1, not 0.5, so animations fire before the
    element is fully in view.
-6. `goTo(n)` in the story viewer commits behind a 200ms fade
-   (`index.html:1778`). Any script that drives the Next button must space clicks
-   wider than 200ms or every click acts on the same stale index.
+6. `goTo(n)` in the story viewer commits behind a 200ms fade. Any script that
+   drives the Next button must space clicks wider than 200ms or every click acts
+   on the same stale index.
 
 ### Speech bubbles and characters
 
@@ -134,38 +175,59 @@ character on the LEFT, bubble on the RIGHT. `.gs-char-scene` uses
 `display: inline-flex` plus `text-align: center` on the parent so the pair
 centres as a tight unit. Character 320px wide, max-height 480px, gap 2rem.
 
-## Session of 2026-12-02: what changed
+## Slide fit: how the deck sizes itself
 
-Four pieces of work, all live on both sites.
+`fitSlide()` scales `.od-fit` to its box on every render and resize.
+`FIT_MAX = 1.15`, `FIT_MIN = 0.5`. Slides with slack grow, slides that would
+overflow shrink, so nothing is ever clipped. Below 760px the deck drops the
+fixed box and simply grows, with no scaling at all.
 
-### 1. Story panel notes (commit f49abcb)
+**The fullscreen unit trap.** `.od-viewer:fullscreen .od-scene` is a fixed
+1280x720 box carrying `transform: scale(var(--od-scale))`. So
+`getBoundingClientRect()` returns **screen** pixels while `clientWidth` returns
+**layout** pixels. Mixing them makes the box read about twice as roomy as it is
+and pins every slide to `FIT_MAX`. `fitSlide()` divides every rect by
+`amb = sceneRect.width / scene.clientWidth`. Any new measuring code in the deck
+must do the same.
 
-Replaced all 30 `note:` strings in the `panels` array with the "Say out loud"
-text from `assets/presentation_script.md`, Storyboard section, matched by panel
-number. Dropped bold labels, `(key)` markers, parenthetical stage directions
-(panels 18-21) and the "Hand to Ruby" handoff on panel 30.
+Content sits directly under the question heading (`transform-origin: 50% 0%`,
+no centring offset). A centred origin made the scaled box grow upward and cover
+the heading.
 
-### 2. Slide speaker notes (commit a683b3f)
+## Databricks
 
-Added a `note:` field to each of the 13 `SLIDES` entries from Part 3 of the
-script. Slide 4 has no quote of its own ("same words as section 2.1"), so its
-line comes from the four-traps quote in section 2.1.
+Two CLI profiles in `~/.databrickscfg`:
 
-The notes pill **reuses the story viewer's own `.ol-notes` and `.ol-ctrl-btn`
-classes** rather than a copy, so the styling cannot drift. Added `#od-notes`,
-`#od-notes-text`, `#od-notes-close`, `#od-notes-toggle`, the N key, and extended
-the existing `.ol-viewer:fullscreen` rules to `.od-viewer`.
+- **`mine`** host `dbc-6c354b11-411a`, Merna's own workspace. Has all 35
+  `olist.analytics` objects and matches AJ's. SQL warehouse
+  `2f1599e0de4b6e1c`, Serverless Starter, 2X-Small, auto-stop 10 min, normally
+  STOPPED. Submitting a statement auto-starts it, which costs money.
+- **`chord`** host `dbc-958dee0f-3eb8`, AJ's workspace / the course one. Holds
+  the published dashboards the site links to. Warehouse `667de8a20d9687ca`.
 
-### 3. Rebuilt Databricks dashboards (commit 03c1545)
+The three "(Merna edit)" published dashboards the site links to, all in `chord`
+under `/dashboardsv3/<id>/published?o=7474659884819720`:
 
-Three interactive pages rebuilt from the exported AI/BI dashboard definitions:
+| # | Title | Id |
+|---|---|---|
+| 1 | What broken promises cost | `01f1ebb303b61f57b2dfab909175da7b` |
+| 2 | Where promises break | `01f1eeaefa051b4abcf1d4b40e705cbc` |
+| 3 | Where local sellers would help | `01f1eeb0bb4518e7a69463b98a0ba5c3` |
 
-- `_vercel-olist/dashboards/dashboard-{1,2,3}.html`
-- shared `dash.css` and `dash.js`
-- data in `dashboards/data/d{1,2,3}.json`
-- mirrored to `projects/olist/dashboards/` and `docs/projects/olist/dashboards/`
+Each dashboard has its own filter set, not a shared one: d1 purchase month /
+customer region / product category; d2 purchase month / seller state / customer
+region; d3 customer region / customer state / product category.
 
-**How the data works.** The dashboards read a Unity Catalog metric view,
+**The Databricks web UI cannot be driven by CLI auth.** The OAuth token
+authenticates the REST API (200) but the dashboard URL returns `303` to
+`login.html` with or without the token; the UI is cookie-session based. A
+headless browser therefore cannot log in with CLI auth. The dashboard
+screenshots now in `dashboards/screenshots/` were captured by Merna in a real
+browser.
+
+### How the rebuilt dashboard data works
+
+The dashboards read a Unity Catalog metric view,
 `olist.analytics.delivery_metrics`, whose every measure is a SUM/COUNT/AVG over
 `fact_orders`. So each measure decomposes into additive numerator/denominator
 pairs. The JSON stores those pairs per cube cell; the page recomputes each KPI
@@ -184,57 +246,43 @@ file. This caught a real bug: dropping rows with a NULL dimension lost the 775
 orders that have no category and skewed every total. NULL is now its own
 dimension member.
 
-### 4. Known numeric discrepancy (open)
+## Settled facts (stop relitigating these)
 
-The "next nine routes combined" excess is **639** in live data (ranks 2-10:
-167+84+76+64+58+53+49+48+40), but `presentation_script.md` slide 6 and the
-storyboard say **637**. The dashboards are self-consistent; the deck number is
-stale. The claim still holds, since 678 > 639. **Not yet corrected in the
-script.**
+- **Next nine routes = 637.** The rounded per-route rows sum to 639; the exact
+  total is 637. Confirmed with the team. Closed.
+- **Quarantine: 30 rows total**, from `quarantine_summary` (27 geolocation
+  points outside Brazil plus 3 `order_payments` rows with `not_defined`).
+  Check 5's "3 of 415,201" uses a narrower base that excludes geolocation. Both
+  figures are right; the slides say 30.
+- **Check 26** (no schema drift) was run read-only against the team workspace on
+  2026-12-02 and **passed**: "0 column differences: none". It had no stored
+  result in `pipeline_checks` yet, so the trust table records it as added
+  Dec 2 and passing by hand.
+- The staging gate, `analytics_staging`, DEEP CLONE, `10_rerun_test.sql` and
+  `publish_gate.sh` are **gone** from team main. No slide or note mentions them.
+- 26 checks, all pass. 59 design document numbers, all match.
 
-## Databricks
+## Standing rules agreed with Merna
 
-Two CLI profiles in `~/.databrickscfg`:
-
-- **`mine`** host `dbc-6c354b11-411a`, Merna's own workspace. Has all 35
-  `olist.analytics` objects and matches AJ's. SQL warehouse
-  `2f1599e0de4b6e1c`, Serverless Starter, 2X-Small, auto-stop 10 min, normally
-  STOPPED. Submitting a statement auto-starts it, which costs money.
-- **`chord`** host `dbc-958dee0f-3eb8`, AJ's workspace / the course one. Holds
-  the published dashboards the site links to.
-
-Only dashboard 1 has a "(Merna edit)" copy in `chord`
-(`01f1ebb303b61f57b2dfab909175da7b`). Dashboards 2 and 3 exist only as base
-copies. Dashboard ids in `chord`: d2 `01f1e841a0fb1eb5b5b4ef160b04ca7b`,
-d3 `01f1e841a25210c9b6e19cf1678edf65`.
-
-Each dashboard has its own filter set, not a shared one: d1 purchase month /
-customer region / product category; d2 purchase month / seller state / customer
-region; d3 customer region / customer state / product category.
-
-**The Databricks web UI cannot be driven by CLI auth.** The OAuth token
-authenticates the REST API (200) but the dashboard URL returns `303` to
-`login.html` with or without the token; the UI is cookie-session based. A
-headless browser therefore cannot log in with CLI auth. Screenshots have to come
-from a real browser session.
-
-## Standing rules agreed this session
-
+- **Do not wait for approval.** Standing rule since 2026-12-02: apply each
+  requested change, commit, push, deploy both sites, verify live, then show a
+  screenshot.
 - Back up before editing, and put the backup **outside** `_vercel-olist/`, or
-  Vercel publishes it at a public URL. `_vercel-olist/.vercelignore` now excludes
+  Vercel publishes it at a public URL. `_vercel-olist/.vercelignore` excludes
   `index.html.bak-*` and `_preview-panel-*.html`.
 - Commit only site files. `assets/presentation_script.md` stays untracked.
 - Never write to either Databricks workspace. The query runner
   (`scratchpad/dbx.py`) refuses anything that is not SELECT/WITH.
 - Aggregates only in the shipped JSON; no raw order rows.
 - Report KPI mismatches rather than smoothing them over.
+- Never invent a file path. Only link paths that return 200 on team main.
 
 ## Gotchas and past bugs (do not reintroduce)
 
 - **`quarto render` with no arguments empties `docs/` first, then fails.** The
   Python-backed posts (charitable-giving) need Jupyter, which is not installed,
   so a full render cleans the output directory and dies at file 1 of 21. This
-  destroyed all 377 tracked files in `docs/` once this session; recovered with
+  destroyed all 377 tracked files in `docs/` once; recovered with
   `git restore docs`. **Use `quarto render projects/olist/index.qmd`**, which
   does not clean. Full render stays broken until `python3 -m pip install jupyter`.
 - Every render copies `assets/presentation_script.md` into `docs/assets/`. Leave
@@ -247,11 +295,34 @@ from a real browser session.
   plus `text-align: center` on the parent.
 - `route_list` returns a literal en dash for "not applicable" margins. The
   dashboard pages render those as `n/a` so no dash reaches the page.
+- Spark rejects a SELECT alias in `GROUP BY`; use ordinals (`GROUP BY 1,2,3`).
+- Python `urllib` is blocked in the sandbox and `curl` can lose its PATH inside
+  a loop. Use `/usr/bin/curl`.
+- A hub tooltip used to vanish the instant it opened on mobile: focusing an item
+  scrolls the strip, and the scroll handler hid it. It repositions now instead
+  of hiding.
+- A `@media (max-width: 900px)` block further down the stylesheet silently
+  overrode a new mobile rule added higher up. Merge into the existing block.
+
+### Headless browser gotchas
+
 - `chrome-headless-shell --screenshot` always captures the viewport top and
-  ignores `scrollIntoView`. To shoot something far down a page, hide the
-  preceding siblings instead. Doing so collapses `fitScene()` in the slide deck,
-  so the slide art goes blank in those shots; that is a capture artifact, not a
-  page bug (verified against a pre-change control).
+  ignores `scrollIntoView` and `scrollTop`. To shoot something far down a page,
+  hide the preceding siblings instead, then fire a `resize` so `fitScene()`
+  remeasures.
+- `--virtual-time-budget` advances timers but **not CSS transitions**, so
+  animated padding and height freeze at their start values.
+- GSAP animations get caught mid-flight. Set
+  `gsap.globalTimeline.timeScale(60)` then `progress(1)`, and force any inline
+  opacity back to 1.
+- **A synthetic `element.click()` carries no user activation, so Chrome refuses
+  `requestFullscreen`.** Any fullscreen test must drive Chrome over CDP with
+  `Input.dispatchMouseEvent`. Node 24 has a global `WebSocket`, so no package is
+  needed; the binary is
+  `~/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/...`.
+- Headless fullscreen is only 800x544, which trips the `max-width: 900px`
+  stacked layout and makes every slide look twice as tall as it really is. Send
+  `Emulation.setDeviceMetricsOverride` with 1512x945 first.
 - The `impeccable` design hook flags Inter as an overused font on the dashboard
   pages. This is a false positive: Inter is the site's existing body font and
   Merna asked for the site's existing fonts. Left unchanged, not suppressed.
@@ -268,26 +339,26 @@ After any change:
 4. `git add` the specific files, commit, push
 5. For Vercel: `cd _vercel-olist && npx vercel --prod --yes`
 
-GitHub Pages takes roughly 1 to 3 minutes to publish after a push.
+GitHub Pages takes roughly 1 to 4 minutes to publish after a push. Vercel is
+live within about 15 seconds.
 
 ## Working preferences (Merna)
 
 - Often away; wants work carried end to end autonomously, with a short report
-  after. Has said "keep going without waiting for me" repeatedly.
-- Asks before: anything costing money, any write outside a named test schema,
-  any push. Approval is per task, not standing.
+  after. Standing instruction is to apply, deploy and verify without waiting.
+- Asks before: anything costing money, any write outside a named test schema.
 - Wants to be told plainly when something cannot be done, rather than worked
   around.
 - Wants mismatches listed, never fudged.
 - Numbered multiple-choice questions, with a recommendation marked.
+- Likes a screenshot as proof, not a description of one.
 
 ## Open loose ends
 
-- `presentation_script.md` says 637 for the next nine routes; live data says 639.
 - Three en dashes remain in the Olist page `<title>` and og/twitter meta.
 - Full-site `quarto render` is broken until Jupyter is installed.
-- Databricks dashboard screenshots: Merna is capturing them via Claude in Chrome
-  to `~/Downloads/olist{1,2,3}_part*.png`. Integration code is written
-  (`scratchpad/add_screenshots.py`) and the pages already reserve a
-  `<div id="d-shots">` slot plus a "View original Databricks dashboard" section.
 - `docs/assets/presentation_script.md` reappears on every render.
+- Mobile title wrapping in the deck header is untidy. Merna said to leave it.
+- `presentation_script.md` still reads 639 for the next nine routes. The site
+  says 637, which is the confirmed figure. The script itself was never updated,
+  on purpose: it is not published.
