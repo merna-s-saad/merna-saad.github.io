@@ -1441,6 +1441,9 @@ html-math-method: mathjax
     });
   }
 
+  // The slides reuse this viewer, so expose it by repo path.
+  window.olOpenCode = function (path) { openFile(BLOB + path); };
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.oh-item') : null;
     if (!a) return;
@@ -2069,7 +2072,36 @@ Our 13 slides for MGTA 457. Use the arrows to move through them.
 .od-fit { width: 100%; margin-left: auto; margin-right: auto;
   transform-origin: 50% 0%; will-change: transform; }
 /* The question the slide answers, in the slide's own heading face. */
-.od-head-block { margin: 0 0 10px; }
+.od-head-block { margin: 0 0 14px; }
+/* One consistent gap between the rows inside a slide, and room for the caption
+   under them; before, the rows sat flush against each other. */
+.od-fit > * + * { margin-top: 14px; }
+.od-fit > .od-caption { margin-top: 16px; }
+.od-sources {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  margin-top: 18px; padding-top: 9px;
+  border-top: 1px solid rgba(44,62,80,0.10);
+}
+.od-sources-l {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: #8c6f3e;
+}
+.od-chip {
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.68rem;
+  color: #2c3e50; background: rgba(250,246,239,0.9);
+  border: 1px solid rgba(44,62,80,0.14); border-radius: 999px;
+  padding: 3px 9px; cursor: pointer; line-height: 1.3;
+}
+.od-chip:hover { border-color: #b8945a; background: #f5efe6; }
+.od-chip:focus-visible, .od-linked:focus-visible {
+  outline: 2px solid #b8945a; outline-offset: 2px;
+}
+/* A tile that opens a file lifts a little on hover, nothing louder. */
+.od-linked { cursor: pointer; transition: box-shadow .14s ease, border-color .14s ease; }
+.od-linked:hover { box-shadow: 0 2px 10px rgba(44,62,80,0.16); border-color: #b8945a; }
+.od-node.od-linked:hover, circle.od-linked:hover { filter: brightness(1.12); }
+tr.od-linked:hover { background: rgba(184,148,90,0.12); }
 /* Section label, in the same eyebrow style the Project hub uses. */
 .od-eyebrow {
   font-family: 'Source Sans 3', sans-serif;
@@ -2079,10 +2111,10 @@ Our 13 slides for MGTA 457. Use the arrows to move through them.
 }
 .od-q {
   font-family: 'Playfair Display', Georgia, serif;
-  color: #2c3e50; font-size: 1.12rem; line-height: 1.25;
-  margin: 0 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #2c3e50; font-size: 1.5rem; line-height: 1.2;
+  margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-@media (max-width: 760px) { .od-q { white-space: normal; font-size: 1rem; } }
+@media (max-width: 760px) { .od-q { white-space: normal; font-size: 1.12rem; } }
 /* Slide 3's dashboard column is near black, so its tile titles need light ink. */
 .od-node[data-dark="1"] b, .od-node[data-dark="1"] span { color: #faf6ef; }
 .od-scene.fading { opacity: 0; transition: opacity 180ms ease; }
@@ -2859,6 +2891,7 @@ function initOlistDeck() {
     var root = stage.querySelector('#od-scene');
     if (hasGsap) gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: .3, ease: 'power2.out' });
     if (s.play) s.play(root);
+    wireSlide(n + 1);
     fitScene();
     fitSlide();
     // charts and counters settle a beat later, so measure again
@@ -2911,7 +2944,75 @@ function initOlistDeck() {
   var DESIGN_W = 1280, DESIGN_H = 720;
   // Fit one slide's content to the stage: up to 1.5x where there is slack,
   // smaller where it would overflow. Measured, not guessed, on every render.
-  var FIT_MAX = 1.5, FIT_MIN = 0.5;
+  var FIT_MAX = 1.35, FIT_MIN = 0.5;
+
+  // Tiles and Sources chips open the matching repo file in the page's own code
+  // viewer. Each handler stops the event, so a tile never advances the slide;
+  // clicking empty space still moves on.
+  var SLIDE_LINKS = {"1": [["Where does olist break", "docs/project_overview.md"], ["What it costs", "docs/project_overview.md"], ["What first", "docs/project_overview.md"]], "2": [["Olist marketplace", "docs/sources.md"], ["Olist marketing funnel", "docs/sources.md"], ["Brazil statistics office", "docs/sources.md"], ["Orders we judge", "sql/04_gold.sql"], ["broke their promise", "sql/05_metric_view.sql"], ["Datasets, from two publishers", "docs/sources.md"]], "3": [["Olist marketplace", "docs/sources.md"], ["Olist funnel", "docs/sources.md"], ["IBGE", "docs/sources.md"], ["orders, order_items", "sql/01_load_raw.sql"], ["payments, reviews", "sql/01_load_raw.sql"], ["customers, sellers", "sql/01_load_raw.sql"], ["geolocation", "sql/01_load_raw.sql"], ["31 cleaning rules", "docs/data_quality_log.md"], ["silver_orders", "sql/03_silver.sql"], ["silver_order_items", "sql/03_silver.sql"], ["quarantine", "sql/03_silver.sql"], ["fact_orders", "sql/04_gold.sql"], ["fact_order_items", "sql/04_gold.sql"], ["dim_date", "sql/04_gold.sql"], ["gold_routes", "sql/04_gold.sql"], ["delivery_metrics", "sql/05_metric_view.sql"], ["pipeline_checks", "sql/06_checks.sql"], ["design_doc_numbers", "sql/06_checks.sql"], ["1 What broken promises cost", "https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1ebb303b61f57b2dfab909175da7b/published?o=7474659884819720"], ["2 Where promises break", "https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1eeaefa051b4abcf1d4b40e705cbc/published?o=7474659884819720"], ["3 Where local sellers help", "https://dbc-958dee0f-3eb8.cloud.databricks.com/dashboardsv3/01f1eeb0bb4518e7a69463b98a0ba5c3/published?o=7474659884819720"], ["Alert: SP to RJ", "sql/09_alert_sp_rj.sql"]], "4": [["No time of day", "docs/data_quality_log.md"], ["The wrong grain", "docs/data_quality_log.md"], ["Double reviews", "docs/data_quality_log.md"], ["The window ends", "docs/data_quality_log.md"]], "5": [["Of judged orders broke their promise", "sql/05_metric_view.sql"], ["star reviews follow", "docs/metric_dictionary.md"], ["Average review, promise kept", "sql/05_metric_view.sql"], ["Average review, promise broken", "sql/05_metric_view.sql"], ["reviewed before they arrived", "docs/metric_dictionary.md"]], "6": [["sel:.od-tr", "sql/04_gold.sql"]], "7": [["3 days later", "sql/07_dashboard_views.sql"], ["reached the carrier on time", "sql/08_robustness.sql"]], "8": [["Orders per 100,000", "sql/04_gold.sql"], ["Active sellers per million", "sql/04_gold.sql"], ["come from another state", "sql/07_dashboard_views.sql"]], "9": [["Pipeline checks", "sql/06_checks.sql"], ["Rows set aside", "sql/06_checks.sql"], ["Design document numbers", "sql/06_checks.sql"]], "10": [["Primary keys", "sql/04_gold.sql"], ["Foreign keys", "sql/04_gold.sql"], ["sel:circle.od-step", "jobs/olist_rebuild.json"]], "11": [["Test questions", "genie/ask_olist.json"], ["Right since one fix", "genie/ask_olist.json"], ["sel:.od-sql", "genie/ask_olist.json"]], "12": [["Tell them before the survey", "docs/project_overview.md"], ["Fix Sao Paulo to Rio first", "docs/project_overview.md"], ["Pilot recruiting in Rio", "docs/project_overview.md"]], "13": [["Correlation, not cause", "docs/design_doc.md"], ["No carrier, no tracking", "docs/design_doc.md"], ["busy-month rule", "sql/08_robustness.sql"], ["The window ends", "docs/design_doc.md"]]};
+  var SLIDE_SOURCES = {"1": ["README.md", "docs/project_overview.md"], "2": ["docs/sources.md", "sql/01_load_raw.sql"], "3": ["sql/03_silver.sql", "sql/04_gold.sql", "docs/lineage.md"], "4": ["docs/data_quality_log.md", "sql/02_profile_bronze.sql"], "5": ["sql/05_metric_view.sql", "docs/metric_dictionary.md"], "6": ["sql/04_gold.sql", "sql/07_dashboard_views.sql"], "7": ["sql/07_dashboard_views.sql", "sql/08_robustness.sql"], "8": ["sql/04_gold.sql", "sql/07_dashboard_views.sql"], "9": ["sql/06_checks.sql", "docs/data_quality_log.md"], "10": ["jobs/olist_rebuild.json", "sql/06_checks.sql", "sql/09_alert_sp_rj.sql"], "11": ["genie/ask_olist.json", "docs/metric_dictionary.md"], "12": ["docs/project_overview.md", "docs/design_doc.md"], "13": ["docs/design_doc.md", "sql/08_robustness.sql"]};
+
+  function openTarget(t) {
+    if (/^https?:/.test(t)) { window.open(t, '_blank', 'noopener'); return; }
+    if (window.olOpenCode) window.olOpenCode(t);
+  }
+  function bindOpen(el, target) {
+    var live = /^https?:/.test(target);
+    el.classList.add('od-linked');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'link');
+    el.setAttribute('title', live ? 'Open the live dashboard' : 'Open ' + target);
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation(); openTarget(target);
+    });
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+        ev.preventDefault(); ev.stopPropagation(); openTarget(target);
+      }
+    });
+  }
+  function wireSlide(n) {
+    var fit = document.getElementById('od-fit');
+    if (!fit) return;
+    var pairs = SLIDE_LINKS[n] || [];
+    var tiles = fit.querySelectorAll('.od-kpi, .od-card, .od-node');
+    pairs.forEach(function (p) {
+      if (p[0].indexOf('sel:') === 0) {
+        var picked = fit.querySelectorAll(p[0].slice(4));
+        Array.prototype.forEach.call(picked, function (el) { bindOpen(el, p[1]); });
+        return;
+      }
+      var needle = p[0].toLowerCase();
+      for (var i = 0; i < tiles.length; i++) {
+        var el = tiles[i];
+        if (el.getAttribute('data-linked')) continue;
+        var txt = (el.textContent || '').replace(/\s+/g, ' ').toLowerCase();
+        if (txt.indexOf(needle) >= 0) {
+          el.setAttribute('data-linked', '1');
+          bindOpen(el, p[1]);
+          break;
+        }
+      }
+    });
+    var srcs = SLIDE_SOURCES[n] || [];
+    if (!srcs.length) return;
+    var row = document.createElement('div');
+    row.className = 'od-sources';
+    var lab = document.createElement('span');
+    lab.className = 'od-sources-l';
+    lab.textContent = 'Sources';
+    row.appendChild(lab);
+    srcs.forEach(function (path) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'od-chip';
+      b.textContent = path;
+      bindOpen(b, path);
+      row.appendChild(b);
+    });
+    fit.appendChild(row);
+  }
+
   function fitSlide() {
     var scene = document.getElementById('od-scene');
     var fit = document.getElementById('od-fit');
@@ -2955,7 +3056,7 @@ function initOlistDeck() {
     // slide sits balanced. With a centred origin the scaled box grew upward and
     // covered the question heading.
     r = fit.getBoundingClientRect();
-    var offset = Math.max(0, (availH - r.height * k) / 2);
+    var offset = 0;  // sit under the heading, not centred in the leftover space
     fit.style.transformOrigin = '50% 0%';
     fit.style.transform = 'translateY(' + offset.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
   }
