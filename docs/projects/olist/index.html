@@ -368,6 +368,8 @@ ul.task-list li input[type="checkbox"] {
 .oc-drawer .gh-gutter { background: #0d1117 !important; }
 .oc-body .hljs, .oc-body .hljs * { font-style: normal !important; }
 .oc-body .markdown-body { padding: 24px 28px; max-width: 1012px; background: #0d1117; }
+/* Repo screenshots are far wider than the drawer, so keep them inside it. */
+.oc-body .markdown-body img { max-width: 100%; height: auto; }
 
 @media (max-width: 900px) {
   .oc-drawer { width: 100%; min-width: 0; border-left: 0; }
@@ -1410,6 +1412,28 @@ ul.task-list li input[type="checkbox"] {
   }
 
   // ---- code drawer --------------------------------------------------------
+  // Markdown in the repo links images relatively, e.g. ![x](img/star_schema.png "width=4.2"),
+  // and that title is a pandoc sizing hint rather than a real title. Left alone the
+  // browser resolves "img/..." against this page and the image 404s, so each relative
+  // src is resolved against the document's own folder and pointed at raw.github.
+  function absolutizeMarkdownImages(html, docPath) {
+    var dir = docPath.lastIndexOf('/') >= 0 ? docPath.slice(0, docPath.lastIndexOf('/') + 1) : '';
+    return html.replace(/<img\b[^>]*>/gi, function (tag) {
+      return tag
+        .replace(/\stitle="width=[^"]*"/gi, '')
+        .replace(/\ssrc="([^"]*)"/i, function (whole, src) {
+          if (!src || /^(https?:)?\/\//i.test(src) || /^data:/i.test(src)) return whole;
+          var rel = src.charAt(0) === '/' ? src.slice(1) : dir + src;
+          var parts = [];
+          rel.split('/').forEach(function (seg) {
+            if (!seg || seg === '.') return;
+            if (seg === '..') parts.pop(); else parts.push(seg);
+          });
+          return ' src="' + RAW + parts.join('/') + '"';
+        });
+    });
+  }
+
   function openFile(blobUrl) {
     var path = blobUrl.slice(BLOB.length);
     var ext = (path.split('.').pop() || '').toLowerCase();
@@ -1444,7 +1468,7 @@ ul.task-list li input[type="checkbox"] {
         if (ext === 'md' && window.marked) {
           var d = document.createElement('div');
           d.className = 'markdown-body';
-          d.innerHTML = window.marked.parse(text);
+          d.innerHTML = absolutizeMarkdownImages(window.marked.parse(text), path);
           body.innerHTML = ''; body.appendChild(d);
         } else {
           var wrap = document.createElement('div'); wrap.className = 'gh-file';
