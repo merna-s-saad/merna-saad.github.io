@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where local sellers would help | Olist dashboards</title>
+<meta name="description" content="Rebuild of the Olist AI/BI dashboard: which states buy a lot but have few nearby sellers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dash.css">
+<script src="https://cdn.jsdelivr.net/npm/vega@5.25.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.16.3"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6.22.2"></script>
+<script src="dash.js"></script>
+</head>
+<body>
+<div class="d-wrap">
+
+  <div class="d-top">
+    <a class="d-back" href="../index.html">&larr; Arrives Friday</a>
+  </div>
+
+  <h1 class="d-title">Where local sellers would help</h1>
+  <p class="d-sub">For the Head of Seller Acquisition: which states buy a lot but have few nearby sellers, how much faster local sellers deliver, and whether the funnel recruits there.</p>
+
+  <nav class="d-tabs">
+    <a class="d-tab" href="dashboard-1.html">1. What broken promises cost</a>
+    <a class="d-tab" href="dashboard-2.html">2. Where promises break</a>
+    <a class="d-tab" href="dashboard-3.html" aria-current="page">3. Where local sellers would help</a>
+  </nav>
+
+  <p id="d-error" style="display:none;background:#fdecea;border:1px solid #e8907e;border-radius:10px;padding:10px 14px;color:#8d3b2b;font-size:.85rem"></p>
+
+  <div class="d-filters">
+    <div class="d-field">
+      <label for="f-region">Customer region</label>
+      <select id="f-region" multiple size="4"></select>
+    </div>
+    <div class="d-field">
+      <label for="f-state">Customer state</label>
+      <select id="f-state" multiple size="4"></select>
+    </div>
+    <div class="d-field">
+      <label for="f-cat">Product category</label>
+      <select id="f-cat" multiple size="4"></select>
+    </div>
+    <button type="button" class="d-reset" id="f-reset">Clear filters</button>
+  </div>
+  <p class="d-scope" id="d-scope"></p>
+
+  <div class="d-grid">
+    <section class="d-card half">
+      <h3>States: orders per 100,000 residents vs broken-promise rate</h3>
+      <p class="d-note">Each dot is a state: orders per 100,000 residents (IBGE 2018 population) in the 12 months to August 2018, against the broken-promise rate over the whole window. Rio buys 56.4 against 71.7 in Sao Paulo, the dot furthest right, with a quarter of Sao Paulo's sellers per resident. Only the region filter applies here.</p>
+      <div class="d-chart" id="c-scatter"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Local vs Sao Paulo sellers: broken-promise rate</h3>
+      <p class="d-note">Pick one customer state above. Example, Rio de Janeiro with no other filter: local sellers 7.7% (&plusmn; 1.7), Sao Paulo sellers 17.1%. Most of that gap is in the busy months (4.1% against 39.8%); in the other months it is 8.7% against 10.0%. "Several sellers or no item" holds the orders with no single seller.</p>
+      <div class="d-chart" id="c-rate"></div>
+    </section>
+
+    <section class="d-card">
+      <h3>Local vs Sao Paulo sellers: median days to deliver</h3>
+      <p class="d-note">Local sellers may sell different products, so this is a correlation: a recruiting pilot has to prove the speed.</p>
+      <div class="d-chart" id="c-days"></div>
+    </section>
+
+    <section class="d-card">
+      <h3>Share of orders, sellers and funnel recruits, by state</h3>
+      <p class="d-note">The funnel recruits where sellers already are: Sao Paulo holds 59.7% of sellers and 61.1% of funnel recruits who sold, while Rio, with 12.7% of orders, got 6.8%. The region filter narrows the states shown; the state and category filters do not apply here.</p>
+      <div class="d-chart" id="c-shares"></div>
+    </section>
+  </div>
+
+  <div id="d-shots"></div>
+
+  <p class="d-foot">Source: <code>olist.analytics.state_view</code> and <code>olist.analytics.delivery_metrics</code>, re-run on this workspace and stored as aggregates. Medians are recomputed from a delivery-day histogram, so they stay exact under any filter.</p>
+
+</div>
+
+<script>
+(function () {
+  var D = window.Dash;
+  var data = null;
+  var N = 4;   // region, state, category, sellerLocation
+
+  var els = {
+    region: document.getElementById('f-region'),
+    state: document.getElementById('f-state'),
+    cat: document.getElementById('f-cat')
+  };
+
+  // Keep the seller-location bars in a readable, fixed order.
+  var LOC_ORDER = ['Same state as customer', 'Sao Paulo', 'Other state', 'Several sellers or no item'];
+
+  function draw() {
+    var sRegion = D.selectedSet(els.region);
+    var sState = D.selectedSet(els.state);
+    var sCat = D.selectedSet(els.cat);
+
+    var full = {}; full[0] = sRegion; full[1] = sState; full[2] = sCat;
+    var rows = D.filter(data.cube, full);
+    var t = D.sum(rows, N, data.compKeys);
+    document.getElementById('d-scope').textContent =
+      D.int(t.orders) + ' orders in view, ' + D.int(t.judged) + ' of them judged.';
+
+    // ---- broken rate by seller location ----
+    var byLoc = D.groupBy(rows, 3, N, data.compKeys);
+    var rateData = [];
+    byLoc.forEach(function (g) {
+      var label = data.dims.sellerLocations[g._key];
+      var r = D.ratio(g.broken, g.judged);
+      if (r === null) return;
+      rateData.push({ x: String(label), v: r, judged: g.judged });
+    });
+    D.render('c-rate', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: rateData }, height: 300,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true },
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Seller location', sort: LOC_ORDER,
+             axis: { labelAngle: -20, labelLimit: 130 } },
+        y: { field: 'v', type: 'quantitative', title: 'Broken-promise rate', axis: { format: '.1%' } },
+        color: { field: 'x', type: 'nominal', legend: null,
+                 scale: { domain: LOC_ORDER,
+                          range: [D.PALETTE.kept, D.PALETTE.broken, D.PALETTE.alt3, D.PALETTE.alt2] } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Seller location' },
+          { field: 'v', type: 'quantitative', title: 'Broken rate', format: '.1%' },
+          { field: 'judged', type: 'quantitative', title: 'Judged orders', format: ',' }
+        ]
+      }
+    });
+
+    // ---- median delivery days, exact from the histogram ----
+    var histSel = {}; histSel[0] = sRegion; histSel[1] = sState; histSel[2] = sCat;
+    var hRows = D.filter(data.dayHist, histSel);
+    var perLoc = Object.create(null);
+    hRows.forEach(function (r) {
+      var loc = r[3];
+      if (!perLoc[loc]) perLoc[loc] = [];
+      perLoc[loc].push([r[4], r[5]]);
+    });
+    var daysData = [];
+    Object.keys(perLoc).forEach(function (loc) {
+      var med = D.medianFromHist(perLoc[loc]);
+      if (med === null) return;
+      var n = perLoc[loc].reduce(function (a, p) { return a + p[1]; }, 0);
+      daysData.push({ x: String(data.dims.sellerLocations[loc]), v: med, n: n });
+    });
+    D.render('c-days', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: daysData }, height: 260,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true },
+      encoding: {
+        y: { field: 'x', type: 'nominal', title: 'Seller location', sort: LOC_ORDER,
+             axis: { labelLimit: 180 } },
+        x: { field: 'v', type: 'quantitative', title: 'Median days to deliver' },
+        color: { field: 'x', type: 'nominal', legend: null,
+                 scale: { domain: LOC_ORDER,
+                          range: [D.PALETTE.kept, D.PALETTE.broken, D.PALETTE.alt3, D.PALETTE.alt2] } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Seller location' },
+          { field: 'v', type: 'quantitative', title: 'Median days', format: '.1f' },
+          { field: 'n', type: 'quantitative', title: 'Delivered orders', format: ',' }
+        ]
+      }
+    });
+
+    // ---- state scatter + shares: region filter only ----
+    var regionNames = null;
+    if (sRegion.size) {
+      regionNames = new Set();
+      sRegion.forEach(function (i) { regionNames.add(String(data.dims.regions[i])); });
+    }
+    var states = data.states.filter(function (r) {
+      return !regionNames || regionNames.has(String(r.region));
+    });
+
+    D.render('c-scatter', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: states.map(function (r) {
+        return {
+          state: r.state, state_name: r.state_name, region: r.region,
+          x: Number(r.orders_per_100k), y: Number(r.broken_pct),
+          sellers: Number(r.active_sellers_per_million),
+          other: Number(r.pct_orders_from_other_state),
+          highlight: String(r.highlight === null || r.highlight === undefined ? 'Other' : r.highlight)
+        };
+      }) },
+      height: 320,
+      mark: { type: 'point', filled: true, size: 110, tooltip: true, opacity: .9 },
+      encoding: {
+        x: { field: 'x', type: 'quantitative', title: 'Orders per 100,000 residents' },
+        y: { field: 'y', type: 'quantitative', title: 'Broken-promise rate (%)' },
+        color: { field: 'highlight', type: 'nominal', title: null,
+                 scale: { range: D.SERIES }, legend: { orient: 'top', columns: 3 } },
+        tooltip: [
+          { field: 'state_name', type: 'nominal', title: 'State' },
+          { field: 'region', type: 'nominal', title: 'Region' },
+          { field: 'x', type: 'quantitative', title: 'Orders per 100k', format: '.1f' },
+          { field: 'y', type: 'quantitative', title: 'Broken %', format: '.1f' },
+          { field: 'sellers', type: 'quantitative', title: 'Active sellers per million', format: '.1f' },
+          { field: 'other', type: 'quantitative', title: '% from another state', format: '.1f' }
+        ]
+      }
+    });
+
+    var shareData = [];
+    states.forEach(function (r) {
+      shareData.push({ x: r.state, series: 'Orders', v: Number(r.pct_of_orders) });
+      shareData.push({ x: r.state, series: 'Sellers', v: Number(r.pct_of_sellers) });
+      shareData.push({ x: r.state, series: 'Funnel recruits', v: Number(r.pct_of_funnel_recruits) });
+    });
+    var shareOrder = states.slice().sort(function (a, b) {
+      return Number(b.pct_of_orders) - Number(a.pct_of_orders);
+    }).map(function (r) { return r.state; });
+    D.render('c-shares', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: shareData }, height: 320,
+      mark: { type: 'bar', cornerRadiusEnd: 1, tooltip: true },
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Customer state', sort: shareOrder },
+        xOffset: { field: 'series' },
+        y: { field: 'v', type: 'quantitative', title: 'Share (%)' },
+        color: { field: 'series', type: 'nominal', title: null,
+                 scale: { domain: ['Orders', 'Sellers', 'Funnel recruits'],
+                          range: [D.PALETTE.alt3, D.PALETTE.kept, D.PALETTE.alt2] },
+                 legend: { orient: 'top' } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'State' },
+          { field: 'series', type: 'nominal', title: 'Measure' },
+          { field: 'v', type: 'quantitative', title: 'Share', format: '.1f' }
+        ]
+      }
+    });
+  }
+
+  D.load('data/d3.json').then(function (json) {
+    data = json;
+    D.fillSelect(els.region, data.dims.regions);
+    D.fillSelect(els.state, data.dims.states);
+    D.fillSelect(els.cat, data.dims.categories);
+    ['region', 'state', 'cat'].forEach(function (k) {
+      els[k].addEventListener('change', draw);
+    });
+    document.getElementById('f-reset').addEventListener('click', function () {
+      ['region', 'state', 'cat'].forEach(function (k) {
+        var o = els[k].options;
+        for (var i = 0; i < o.length; i++) o[i].selected = false;
+      });
+      draw();
+    });
+    draw();
+  }).catch(function (e) { D.fail(String(e.message || e)); });
+})();
+</script>
+</body>
+</html>

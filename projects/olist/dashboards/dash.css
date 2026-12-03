@@ -1,0 +1,170 @@
+/* Rebuilt Olist dashboards: shared styling.
+   Reuses the site's own tokens and fonts so these pages sit inside the
+   Arrives Friday look rather than beside it. */
+
+:root {
+  --navy: #2c3e50;
+  --navy-light: #3d5166;
+  --brass: #b8945a;
+  --brass-light: #d4b483;
+  --brass-subtle: #f5efe6;
+  --cream: #f5f2ed;
+  --cream-light: #faf8f5;
+  --charcoal: #2a2a2a;
+  --text-primary: #2a2a2a;
+  --text-secondary: #5a5a5a;
+  --text-muted: #8a8a8a;
+
+  /* Storyboard pastels, as specified */
+  --kept: #7fb8b0;
+  --broken: #e8907e;
+  --alt-1: #a8c5a0;
+  --alt-2: #e6d3a3;
+  --alt-3: #9db4cf;
+
+  --line: rgba(44, 62, 80, 0.12);
+  --card-shadow: 0 4px 14px rgba(44, 62, 80, 0.07);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Helvetica Neue', sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.d-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+
+/* ---------- header ---------- */
+.d-top {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 10px 16px; margin-bottom: 6px;
+}
+.d-back {
+  font-size: .82rem; color: var(--brass); text-decoration: none;
+  border: 1px solid rgba(184, 148, 90, .45); border-radius: 999px;
+  padding: 4px 12px; white-space: nowrap;
+}
+.d-back:hover { background: var(--brass-subtle); }
+.d-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--navy); font-size: 1.6rem; margin: 10px 0 4px; line-height: 1.25;
+}
+.d-sub { color: var(--text-secondary); margin: 0 0 18px; max-width: 70ch; }
+.d-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.d-tab {
+  font-size: .82rem; text-decoration: none; color: var(--navy);
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px;
+  background: var(--cream-light);
+}
+.d-tab:hover { border-color: var(--brass-light); }
+.d-tab[aria-current="page"] { background: var(--navy); color: var(--cream-light); border-color: var(--navy); }
+
+/* ---------- filters ---------- */
+.d-filters {
+  display: grid; gap: 12px; margin-bottom: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  background: var(--cream-light); border: 1px solid var(--line);
+  border-radius: 14px; padding: 14px 16px;
+}
+.d-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.d-field > label {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--brass); font-weight: 600;
+}
+.d-field select {
+  font: inherit; font-size: .85rem; color: var(--text-primary);
+  background: #fff; border: 1px solid var(--line); border-radius: 9px;
+  padding: 7px 9px; min-width: 0; max-width: 100%;
+}
+.d-field select[multiple] { height: 104px; }
+.d-reset {
+  align-self: end; font: inherit; font-size: .8rem; cursor: pointer;
+  background: #fff; color: var(--navy); border: 1px solid var(--line);
+  border-radius: 9px; padding: 7px 14px;
+}
+.d-reset:hover { border-color: var(--brass-light); background: var(--brass-subtle); }
+.d-scope {
+  font-size: .78rem; color: var(--text-muted); margin: -12px 0 20px;
+}
+
+/* ---------- KPI tiles ---------- */
+.d-kpis {
+  display: grid; gap: 14px; margin-bottom: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.d-kpi {
+  background: var(--cream-light); border: 1px solid var(--line);
+  border-radius: 14px; padding: 14px 16px; box-shadow: var(--card-shadow);
+}
+.d-kpi-label { font-size: .78rem; color: var(--text-secondary); line-height: 1.35; }
+.d-kpi-value {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.9rem; color: var(--navy); margin: 6px 0 2px; font-variant-numeric: tabular-nums;
+}
+.d-kpi-note { font-size: .72rem; color: var(--text-muted); line-height: 1.4; }
+.d-kpi.is-kept .d-kpi-value { color: #4f8f86; }
+.d-kpi.is-broken .d-kpi-value { color: #c9644f; }
+
+/* ---------- cards / charts ---------- */
+.d-grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.d-card {
+  background: var(--cream-light); border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px; box-shadow: var(--card-shadow);
+  min-width: 0; grid-column: span 12;
+}
+.d-card.half { grid-column: span 6; }
+.d-card h3 {
+  font-family: 'Playfair Display', Georgia, serif; color: var(--navy);
+  font-size: 1.02rem; margin: 0 0 4px; line-height: 1.3;
+}
+.d-card p.d-note { font-size: .78rem; color: var(--text-secondary); margin: 0 0 12px; }
+.d-chart { width: 100%; min-height: 60px; overflow-x: auto; }
+.d-chart .vega-embed { width: 100%; }
+.d-chart .vega-embed summary { opacity: .35; }
+
+/* ---------- tables ---------- */
+.d-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.d-table { border-collapse: collapse; width: 100%; font-size: .8rem; min-width: 460px; }
+table.d-table th, table.d-table td {
+  text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+table.d-table th {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--brass); font-weight: 600; white-space: nowrap;
+}
+table.d-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.d-table tbody tr:hover { background: var(--brass-subtle); }
+.d-pass { color: #4f8f86; font-weight: 600; }
+.d-fail { color: #c9644f; font-weight: 600; }
+
+/* ---------- original screenshots ---------- */
+.d-shots { margin-top: 30px; }
+.d-shots img {
+  width: 100%; height: auto; display: block; border-radius: 12px;
+  border: 1px solid var(--line); box-shadow: var(--card-shadow); margin-bottom: 14px;
+}
+.d-shots figcaption { font-size: .75rem; color: var(--text-muted); margin-bottom: 18px; }
+
+.d-foot { margin-top: 34px; font-size: .78rem; color: var(--text-muted); }
+.d-foot a { color: var(--brass); }
+
+/* ---------- mobile ---------- */
+@media (max-width: 860px) {
+  .d-card.half { grid-column: span 12; }
+}
+@media (max-width: 620px) {
+  .d-wrap { padding: 18px 14px 48px; }
+  .d-title { font-size: 1.32rem; }
+  .d-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .d-kpi { padding: 11px 12px; }
+  .d-kpi-value { font-size: 1.5rem; }
+  .d-filters { padding: 12px; gap: 10px; }
+  .d-field select[multiple] { height: 86px; }
+}

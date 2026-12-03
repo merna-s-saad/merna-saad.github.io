@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What broken promises cost | Olist dashboards</title>
+<meta name="description" content="Rebuild of the Olist AI/BI dashboard: how much of the bad-review pile follows a broken promise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dash.css">
+<script src="https://cdn.jsdelivr.net/npm/vega@5.25.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.16.3"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6.22.2"></script>
+<script src="dash.js"></script>
+</head>
+<body>
+<div class="d-wrap">
+
+  <div class="d-top">
+    <a class="d-back" href="../index.html">&larr; Arrives Friday</a>
+  </div>
+
+  <h1 class="d-title">What broken promises cost</h1>
+  <p class="d-sub">For the Head of Customer Experience: how much of the bad-review pile follows a broken promise, and when those reviews are written. A promise is broken when the order was not delivered by the end of the promised day.</p>
+
+  <nav class="d-tabs">
+    <a class="d-tab" href="dashboard-1.html" aria-current="page">1. What broken promises cost</a>
+    <a class="d-tab" href="dashboard-2.html">2. Where promises break</a>
+    <a class="d-tab" href="dashboard-3.html">3. Where local sellers would help</a>
+  </nav>
+
+  <p id="d-error" style="display:none;background:#fdecea;border:1px solid #e8907e;border-radius:10px;padding:10px 14px;color:#8d3b2b;font-size:.85rem"></p>
+
+  <div class="d-filters">
+    <div class="d-field">
+      <label for="f-month">Purchase month</label>
+      <select id="f-month" multiple size="4"></select>
+    </div>
+    <div class="d-field">
+      <label for="f-region">Customer region</label>
+      <select id="f-region" multiple size="4"></select>
+    </div>
+    <div class="d-field">
+      <label for="f-cat">Product category</label>
+      <select id="f-cat" multiple size="4"></select>
+    </div>
+    <button type="button" class="d-reset" id="f-reset">Clear filters</button>
+  </div>
+  <p class="d-scope" id="d-scope"></p>
+
+  <div class="d-kpis">
+    <div class="d-kpi">
+      <div class="d-kpi-label">Orders with a broken promise</div>
+      <div class="d-kpi-value" id="k-rate">--</div>
+      <div class="d-kpi-note">Of judged orders</div>
+    </div>
+    <div class="d-kpi">
+      <div class="d-kpi-label">1-2 star reviews that follow a broken promise</div>
+      <div class="d-kpi-value" id="k-low">--</div>
+      <div class="d-kpi-note">Of in-window orders with a 1-2 star review. Compare with the share of orders, on the left.</div>
+    </div>
+    <div class="d-kpi">
+      <div class="d-kpi-label">Late orders reviewed before they arrived</div>
+      <div class="d-kpi-value" id="k-before">--</div>
+      <div class="d-kpi-note">Of delivered late orders with a review. Their scores are below.</div>
+    </div>
+    <div class="d-kpi is-kept">
+      <div class="d-kpi-label">Average review, promise kept</div>
+      <div class="d-kpi-value" id="k-kept">--</div>
+    </div>
+    <div class="d-kpi is-broken">
+      <div class="d-kpi-label">Average review, promise broken</div>
+      <div class="d-kpi-value" id="k-broken">--</div>
+    </div>
+    <div class="d-kpi">
+      <div class="d-kpi-label">Score if reviewed before arrival</div>
+      <div class="d-kpi-value" id="k-sbefore">--</div>
+    </div>
+    <div class="d-kpi">
+      <div class="d-kpi-label">Score if reviewed after arrival</div>
+      <div class="d-kpi-value" id="k-safter">--</div>
+    </div>
+  </div>
+
+  <div class="d-grid">
+    <section class="d-card half">
+      <h3>Customer Insights: review score by days before or after the promised day</h3>
+      <p class="d-note">The score holds while orders arrive early, then falls right after the promised day.</p>
+      <div class="d-chart" id="c-bucket"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>On time vs late, same delivery time</h3>
+      <p class="d-note">With no filter, late orders score lower in every band of the same delivery time, so the score follows the promise, not only the speed.</p>
+      <div class="d-chart" id="c-band"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Item Performance: broken promise rate by product category</h3>
+      <p class="d-note">Top 15 categories, excluding unknown categories and those with fewer than 100 orders in view.</p>
+      <div class="d-chart" id="c-cat"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Trend Line: broken promise rate by purchase month</h3>
+      <p class="d-note">Months with fewer than 500 orders in view are left out.</p>
+      <div class="d-chart" id="c-month"></div>
+    </section>
+
+    <section class="d-card">
+      <h3>What the 1-2 star reviews say</h3>
+      <p class="d-note">A review counts when its title or comment, in Portuguese, says the parcel was late, slow or missing: <em>atraso</em>, <em>demora</em>, <em>n&atilde;o recebi</em>, <em>n&atilde;o chegou</em>, <em>n&atilde;o foi entregue</em>, <em>nunca chegou</em>, <em>extraviado</em>, <em>fora do prazo</em>. We read 100 reviews the list flags, drawn at random: 95 were real delivery complaints. The list also misses complaints worded otherwise (18 of 30 unflagged broken promises we read), so the share for broken promises is a floor. Base: judged orders whose latest review gives 1 or 2 stars and has text.</p>
+      <div class="d-kpis" style="margin-bottom:0">
+        <div class="d-kpi is-kept">
+          <div class="d-kpi-label">Promise kept</div>
+          <div class="d-kpi-value" id="k-wkept">--</div>
+          <div class="d-kpi-note">Say late or missing</div>
+        </div>
+        <div class="d-kpi is-broken">
+          <div class="d-kpi-label">Promise broken</div>
+          <div class="d-kpi-value" id="k-wbroken">--</div>
+          <div class="d-kpi-note">Say late or missing</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="d-shots"></div>
+
+  <p class="d-foot"><strong>Read with care.</strong> Every link between promises and reviews is a correlation. The cheap test it points to: a delay notice with a new date, sent before the review survey to customers whose parcel will miss. Judged orders: bought from January 2017 and promised by August 31, 2018, not canceled or unavailable, and not one of 8 marked delivered with no delivery date; an order that never arrived counts as broken. Each order counts its latest review once. Source: <code>olist.analytics.delivery_metrics</code>, re-run on this workspace and stored as aggregates.</p>
+
+</div>
+
+<script>
+(function () {
+  var D = window.Dash;
+  var K = {};           // component name -> column offset
+  var data = null;
+  var N = 3;            // month, region, category
+
+  var els = {
+    month: document.getElementById('f-month'),
+    region: document.getElementById('f-region'),
+    cat: document.getElementById('f-cat')
+  };
+
+  function sel() {
+    var s = {};
+    s[0] = D.selectedSet(els.month);
+    s[1] = D.selectedSet(els.region);
+    s[2] = D.selectedSet(els.cat);
+    return s;
+  }
+
+  function comps(rows, nDims) {
+    return D.sum(rows, nDims, data.compKeys);
+  }
+
+  function draw() {
+    var s = sel();
+    var rows = D.filter(data.cube, s);
+    var t = comps(rows, N);
+
+    D.kpi('k-rate', D.pct(D.ratio(t.broken, t.judged)));
+    D.kpi('k-low', D.pct(D.ratio(t.lowrev_broken, t.lowrev)));
+    D.kpi('k-before', D.pct(D.ratio(t.lba_sum, t.lba_n)));
+    D.kpi('k-kept', D.dec(D.ratio(t.sk_sum, t.sk_n)));
+    D.kpi('k-broken', D.dec(D.ratio(t.sb_sum, t.sb_n)));
+    D.kpi('k-sbefore', D.dec(D.ratio(t.slb_sum, t.slb_n)));
+    D.kpi('k-safter', D.dec(D.ratio(t.sla_sum, t.sla_n)));
+    D.kpi('k-wkept', D.pct(D.ratio(t.wk_sum, t.wk_n)));
+    D.kpi('k-wbroken', D.pct(D.ratio(t.wb_sum, t.wb_n)));
+
+    document.getElementById('d-scope').textContent =
+      D.int(t.orders) + ' orders in view, ' + D.int(t.judged) + ' of them judged.';
+
+    // ---- score by promise bucket (grouped bar, kept vs broken) ----
+    var sub = { 0: s[0], 1: s[1], 2: s[2] };
+    var bucketRows = D.filter(data.cubeBucket, sub);
+    var byBucket = D.groupBy(bucketRows, 3, 4, ['sk_sum', 'sk_n', 'sb_sum', 'sb_n']);
+    var bucketData = [];
+    byBucket.forEach(function (g) {
+      var label = data.dims.buckets[g._key];
+      bucketData.push({ x: label, series: 'Promise kept', v: D.ratio(g.sk_sum, g.sk_n) });
+      bucketData.push({ x: label, series: 'Promise broken', v: D.ratio(g.sb_sum, g.sb_n) });
+    });
+    bucketData = bucketData.filter(function (d) { return d.v !== null; });
+    D.render('c-bucket', groupedBar(bucketData,
+      'Delivered, compared with the promised day', 'Average review score', 'score'));
+
+    // ---- score by delivery time band ----
+    var bandRows = D.filter(data.cubeBand, sub);
+    var byBand = D.groupBy(bandRows, 3, 4, ['sk_sum', 'sk_n', 'sb_sum', 'sb_n']);
+    var bandData = [];
+    byBand.forEach(function (g) {
+      var label = data.dims.bands[g._key];
+      bandData.push({ x: label, series: 'Promise kept', v: D.ratio(g.sk_sum, g.sk_n) });
+      bandData.push({ x: label, series: 'Promise broken', v: D.ratio(g.sb_sum, g.sb_n) });
+    });
+    bandData = bandData.filter(function (d) { return d.v !== null; });
+    // Week 1..5+ in order, with "Not delivered" last rather than alphabetically first.
+    var bandOrder = data.dims.bands.slice().sort(function (a, b) {
+      var na = /Week\s*(\d+)/.exec(a), nb = /Week\s*(\d+)/.exec(b);
+      if (na && nb) return Number(na[1]) - Number(nb[1]);
+      if (na) return -1;
+      if (nb) return 1;
+      return String(a).localeCompare(String(b));
+    });
+    D.render('c-band', groupedBar(bandData,
+      'Delivery time band', 'Average review score', 'score', bandOrder));
+
+    // ---- broken rate by category: top 15, >=100 orders, no unknown ----
+    var byCat = D.groupBy(rows, 2, N, data.compKeys);
+    var cats = [];
+    byCat.forEach(function (g) {
+      var label = data.dims.categories[g._key];
+      if (label === null || label === undefined || label === 'unknown') return;
+      if (g.orders < 100) return;
+      var r = D.ratio(g.broken, g.judged);
+      if (r === null) return;
+      cats.push({ x: label, v: r, orders: g.orders });
+    });
+    cats.sort(function (a, b) { return b.v - a.v; });
+    cats = cats.slice(0, 15);
+    D.render('c-cat', rateBar(cats, 'Product category', 'Broken promise rate'));
+
+    // ---- broken rate by month: >=500 orders ----
+    var byMonth = D.groupBy(rows, 0, N, data.compKeys);
+    var months = [];
+    byMonth.forEach(function (g) {
+      var iso = data.dims.months[g._key];
+      if (iso === null || iso === undefined) return;
+      if (g.orders < 500) return;
+      var r = D.ratio(g.broken, g.judged);
+      if (r === null) return;
+      months.push({ iso: iso, x: D.monthLabel(iso), v: r, orders: g.orders });
+    });
+    months.sort(function (a, b) { return a.iso < b.iso ? -1 : 1; });
+    D.render('c-month', monthLine(months));
+  }
+
+  function groupedBar(values, xTitle, yTitle, fmt, order) {
+    return {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: values },
+      height: 260,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true },
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: xTitle, axis: { labelAngle: -35 },
+             sort: order || 'ascending' },
+        xOffset: { field: 'series' },
+        y: { field: 'v', type: 'quantitative', title: yTitle,
+             axis: { format: fmt === 'score' ? '.2f' : '.1%' } },
+        color: {
+          field: 'series', type: 'nominal', title: null,
+          scale: { domain: ['Promise kept', 'Promise broken'],
+                   range: [D.PALETTE.kept, D.PALETTE.broken] },
+          legend: { orient: 'top' }
+        },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: xTitle },
+          { field: 'series', type: 'nominal', title: 'Promise' },
+          { field: 'v', type: 'quantitative', title: yTitle, format: '.2f' }
+        ]
+      }
+    };
+  }
+
+  function rateBar(values, xTitle, yTitle) {
+    return {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: values },
+      height: 300,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true, color: D.PALETTE.broken },
+      encoding: {
+        y: { field: 'x', type: 'nominal', title: xTitle, sort: '-x',
+             axis: { labelLimit: 150 } },
+        x: { field: 'v', type: 'quantitative', title: yTitle, axis: { format: '.1%' } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: xTitle },
+          { field: 'v', type: 'quantitative', title: yTitle, format: '.1%' },
+          { field: 'orders', type: 'quantitative', title: 'Orders', format: ',' }
+        ]
+      }
+    };
+  }
+
+  function monthLine(values) {
+    return {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: values },
+      height: 300,
+      layer: [
+        { mark: { type: 'line', color: D.PALETTE.alt3, strokeWidth: 2.5, point: false } },
+        { mark: { type: 'point', filled: true, size: 55, color: D.PALETTE.alt3, tooltip: true } }
+      ],
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Purchase month',
+             sort: values.map(function (d) { return d.x; }),
+             axis: { labelAngle: -45 } },
+        y: { field: 'v', type: 'quantitative', title: 'Broken promise rate',
+             axis: { format: '.1%' } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Month' },
+          { field: 'v', type: 'quantitative', title: 'Broken rate', format: '.1%' },
+          { field: 'orders', type: 'quantitative', title: 'Orders', format: ',' }
+        ]
+      }
+    };
+  }
+
+  D.load('data/d1.json').then(function (json) {
+    data = json;
+    data.compKeys.forEach(function (k, i) { K[k] = i; });
+    D.fillSelect(els.month, data.dims.months, D.monthLabel);
+    D.fillSelect(els.region, data.dims.regions);
+    D.fillSelect(els.cat, data.dims.categories);
+    ['month', 'region', 'cat'].forEach(function (k) {
+      els[k].addEventListener('change', draw);
+    });
+    document.getElementById('f-reset').addEventListener('click', function () {
+      ['month', 'region', 'cat'].forEach(function (k) {
+        var o = els[k].options;
+        for (var i = 0; i < o.length; i++) o[i].selected = false;
+      });
+      draw();
+    });
+    draw();
+  }).catch(function (e) { D.fail(String(e.message || e)); });
+})();
+</script>
+</body>
+</html>

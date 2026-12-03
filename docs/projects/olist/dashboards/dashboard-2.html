@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where promises break | Olist dashboards</title>
+<meta name="description" content="Rebuild of the Olist AI/BI dashboard: which routes to fix first, and whether the pipeline can be trusted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dash.css">
+<script src="https://cdn.jsdelivr.net/npm/vega@5.25.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.16.3"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6.22.2"></script>
+<script src="dash.js"></script>
+</head>
+<body>
+<div class="d-wrap">
+
+  <div class="d-top">
+    <a class="d-back" href="../index.html">&larr; Arrives Friday</a>
+  </div>
+
+  <h1 class="d-title">Where promises break</h1>
+  <p class="d-sub">For the Head of Logistics: which routes to fix first, and whether each needs a lasting fix, a busy-season plan, or both. A route is seller state &gt; customer state, for orders shipped by one seller.</p>
+
+  <nav class="d-tabs">
+    <a class="d-tab" href="dashboard-1.html">1. What broken promises cost</a>
+    <a class="d-tab" href="dashboard-2.html" aria-current="page">2. Where promises break</a>
+    <a class="d-tab" href="dashboard-3.html">3. Where local sellers would help</a>
+  </nav>
+
+  <p id="d-error" style="display:none;background:#fdecea;border:1px solid #e8907e;border-radius:10px;padding:10px 14px;color:#8d3b2b;font-size:.85rem"></p>
+
+  <div class="d-filters">
+    <div class="d-field">
+      <label for="f-month">Purchase month</label>
+      <select id="f-month" multiple size="4"></select>
+    </div>
+    <div class="d-field">
+      <label for="f-seller">Seller state</label>
+      <select id="f-seller" multiple size="4"></select>
+    </div>
+    <div class="d-field">
+      <label for="f-region">Customer region</label>
+      <select id="f-region" multiple size="4"></select>
+    </div>
+    <button type="button" class="d-reset" id="f-reset">Clear filters</button>
+  </div>
+  <p class="d-scope" id="d-scope"></p>
+
+  <div class="d-grid">
+    <section class="d-card">
+      <h3>Routes to fix first</h3>
+      <p class="d-note">Ranked by excess broken promises: broken minus what the national rate (8.7%) predicts for the route's orders. A route with fewer than 100 orders gets no fix type (Watch) and no margin (shown as n/a). The fix type compares busy months with the rest of the year, so this table ignores the month filter.</p>
+      <div class="d-tablewrap"><table class="d-table" id="t-routes"></table></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Broken-promise rate by month and area</h3>
+      <p class="d-note">Busy months: Nov 2017, Feb 2018 and Mar 2018, when the national rate was at least twice the median month. On average Rio jumps the most in those months; the Northeast has the highest rate in ordinary months too. August 2018 is a partial month: about 30% of its orders were promised for September and are not judged.</p>
+      <div class="d-chart" id="c-line"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Now vs a promise 3 days later, by region</h3>
+      <p class="d-note">With no filter: promising later fixes less than a quarter of the problem, and less in the Northeast, where a late order typically arrives 8 days late.</p>
+      <div class="d-chart" id="c-later"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Where the days go: purchase to carrier, carrier to customer</h3>
+      <p class="d-note">Judged orders that arrived, both parts measured on the same orders, so each bar adds up to the delivery time. Most of a broken promise's delay comes after the handover.</p>
+      <div class="d-chart" id="c-days"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Handover performance</h3>
+      <p class="d-note">Whether the seller met its own handover deadline.</p>
+      <div class="d-kpis" style="margin-bottom:0">
+        <div class="d-kpi is-broken">
+          <div class="d-kpi-label">Late deliveries handed over on time</div>
+          <div class="d-kpi-value" id="k-handed">--</div>
+          <div class="d-kpi-note">Broken promises from one seller, by the seller's deadline</div>
+        </div>
+        <div class="d-kpi is-kept">
+          <div class="d-kpi-label">On-time deliveries handed over on time</div>
+          <div class="d-kpi-value" id="k-handed-kept">--</div>
+          <div class="d-kpi-note">The same share for kept promises</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <h2 class="d-title" style="font-size:1.3rem;margin-top:36px">Can we trust it</h2>
+  <p class="d-sub">The checks the pipeline ran, what each cleaning rule did, the rows set aside, why the analysis stops in August 2018, and whether one region is served worse. These tables are pipeline facts and do not respond to the filters above.</p>
+
+  <div class="d-grid">
+    <section class="d-card">
+      <h3>Pipeline checks</h3>
+      <p class="d-note">Recalculated whenever the dashboard is refreshed. Every row should say PASS.</p>
+      <div class="d-tablewrap"><table class="d-table" id="t-checks"></table></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Silver rules: rows fixed, kept, flagged or set aside</h3>
+      <p class="d-note">The rules and their reasons are in docs/data_quality_log.md.</p>
+      <div class="d-tablewrap"><table class="d-table" id="t-rules"></table></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Rows set aside, by reason</h3>
+      <p class="d-note">Quarantine rate is check 5: class thresholds warn 1%, escalate 3%, page 10%.</p>
+      <div class="d-chart" id="c-quar"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Deliveries recorded per month</h3>
+      <p class="d-note">8,314 deliveries in August 2018, then 56 in September and 3 in October, so a promise is judged only if its day passed by August 31, 2018. Even so, the last days of August hold mostly orders that had already arrived.</p>
+      <div class="d-chart" id="c-deliv"></div>
+    </section>
+
+    <section class="d-card half">
+      <h3>Fairness: broken-promise rate by region, with margins</h3>
+      <p class="d-note">Northeast customers get worse service. We show the gap with its margin; the fixes aim at routes and carriers, never at customers or sellers.</p>
+      <div class="d-tablewrap"><table class="d-table" id="t-fair"></table></div>
+    </section>
+  </div>
+
+  <div id="d-shots"></div>
+
+  <p class="d-foot">Source: <code>olist.analytics</code> route_list, pipeline_checks, silver_rule_counts, quarantine_summary, deliveries_per_month, region_fairness and delivery_metrics, re-run on this workspace and stored as aggregates.</p>
+
+</div>
+
+<script>
+(function () {
+  var D = window.Dash;
+  var data = null;
+  var N = 5;  // month, sellerState, region, area, outcome
+
+  var els = {
+    month: document.getElementById('f-month'),
+    seller: document.getElementById('f-seller'),
+    region: document.getElementById('f-region')
+  };
+
+  function table(id, cols, rows, fmt) {
+    var t = document.getElementById(id);
+    if (!t) return;
+    var head = '<thead><tr>' + cols.map(function (c) {
+      return '<th>' + c.label + '</th>';
+    }).join('') + '</tr></thead>';
+    var body = '<tbody>' + rows.map(function (r) {
+      return '<tr>' + cols.map(function (c) {
+        var v = r[c.key];
+        var cell = fmt && fmt[c.key] ? fmt[c.key](v, r) : (v === null || v === undefined ? 'n/a' : esc(v));
+        return '<td' + (c.num ? ' class="num"' : '') + '>' + cell + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    t.innerHTML = head + body;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  // The source views use a dash for "not applicable"; render that as n/a so no
+  // en dash reaches the page.
+  function numCell(v) {
+    if (v === null || v === undefined || v === '') return 'n/a';
+    var n = Number(v);
+    return isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : 'n/a';
+  }
+
+  function draw() {
+    var s = {};
+    s[0] = D.selectedSet(els.month);
+    s[1] = D.selectedSet(els.seller);
+    s[2] = D.selectedSet(els.region);
+    var rows = D.filter(data.cube, s);
+    var t = D.sum(rows, N, data.compKeys);
+
+    D.kpi('k-handed', D.pct(D.ratio(t.hbd_sum, t.hbd_n)));
+    D.kpi('k-handed-kept', D.pct(D.ratio(t.hkd_sum, t.hkd_n)));
+    document.getElementById('d-scope').textContent =
+      D.int(t.orders) + ' orders in view, ' + D.int(t.judged) + ' of them judged.';
+
+    // ---- broken rate by month and customer area ----
+    var byMonthArea = Object.create(null);
+    rows.forEach(function (r) {
+      var key = r[0] + '|' + r[3];
+      if (!byMonthArea[key]) byMonthArea[key] = { m: r[0], a: r[3], broken: 0, judged: 0 };
+      byMonthArea[key].broken += r[N + 2];
+      byMonthArea[key].judged += r[N + 1];
+    });
+    var lineData = [];
+    Object.keys(byMonthArea).forEach(function (k) {
+      var g = byMonthArea[k];
+      var iso = data.dims.months[g.m];
+      var area = data.dims.areas[g.a];
+      if (!iso || area === null || area === undefined) return;
+      if (g.judged < 50) return;
+      lineData.push({ iso: iso, x: D.monthLabel(iso), area: String(area),
+                      v: D.ratio(g.broken, g.judged), judged: g.judged });
+    });
+    lineData.sort(function (a, b) { return a.iso < b.iso ? -1 : 1; });
+    var monthOrder = [];
+    lineData.forEach(function (d) { if (monthOrder.indexOf(d.x) < 0) monthOrder.push(d.x); });
+    D.render('c-line', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: lineData }, height: 300,
+      layer: [
+        { mark: { type: 'line', strokeWidth: 2.2 } },
+        { mark: { type: 'point', filled: true, size: 45, tooltip: true } }
+      ],
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Purchase month', sort: monthOrder,
+             axis: { labelAngle: -45 } },
+        y: { field: 'v', type: 'quantitative', title: 'Broken-promise rate',
+             axis: { format: '.1%' } },
+        color: { field: 'area', type: 'nominal', title: null,
+                 scale: { range: D.SERIES }, legend: { orient: 'top', columns: 3 } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Month' },
+          { field: 'area', type: 'nominal', title: 'Area' },
+          { field: 'v', type: 'quantitative', title: 'Broken rate', format: '.1%' },
+          { field: 'judged', type: 'quantitative', title: 'Judged orders', format: ',' }
+        ]
+      }
+    });
+
+    // ---- now vs 3 days later, by region ----
+    var byRegion = D.groupBy(rows, 2, N, data.compKeys);
+    var laterData = [];
+    byRegion.forEach(function (g) {
+      var label = data.dims.regions[g._key];
+      if (label === null || label === undefined) return;
+      laterData.push({ x: String(label), series: 'Now', v: D.ratio(g.broken, g.judged) });
+      laterData.push({ x: String(label), series: 'Promise 3 days later', v: D.ratio(g.broken3, g.judged) });
+    });
+    laterData = laterData.filter(function (d) { return d.v !== null; });
+    D.render('c-later', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: laterData }, height: 300,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true },
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Customer region', axis: { labelAngle: -30 } },
+        xOffset: { field: 'series' },
+        y: { field: 'v', type: 'quantitative', title: 'Broken-promise rate', axis: { format: '.1%' } },
+        color: { field: 'series', type: 'nominal', title: null,
+                 scale: { domain: ['Now', 'Promise 3 days later'],
+                          range: [D.PALETTE.broken, D.PALETTE.alt3] },
+                 legend: { orient: 'top' } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Region' },
+          { field: 'series', type: 'nominal', title: 'Scenario' },
+          { field: 'v', type: 'quantitative', title: 'Broken rate', format: '.1%' }
+        ]
+      }
+    });
+
+    // ---- where the days go, by promise outcome ----
+    var byOutcome = D.groupBy(rows, 4, N, data.compKeys);
+    var daysData = [];
+    byOutcome.forEach(function (g) {
+      var label = data.dims.outcomes[g._key];
+      if (label === null || label === undefined || label === 'Not judged') return;
+      var toCarrier = D.ratio(g.dtc_sum, g.dtc_n);
+      var carrierTo = D.ratio(g.dcc_sum, g.dtc_n);
+      if (toCarrier === null && carrierTo === null) return;
+      daysData.push({ x: String(label), series: 'Purchase to carrier', v: toCarrier });
+      daysData.push({ x: String(label), series: 'Carrier to customer', v: carrierTo });
+    });
+    D.render('c-days', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: daysData }, height: 300,
+      mark: { type: 'bar', tooltip: true },
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Promise outcome' },
+        y: { field: 'v', type: 'quantitative', title: 'Average days', stack: 'zero' },
+        color: { field: 'series', type: 'nominal', title: null,
+                 scale: { domain: ['Purchase to carrier', 'Carrier to customer'],
+                          range: [D.PALETTE.alt2, D.PALETTE.alt3] },
+                 legend: { orient: 'top' } },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Outcome' },
+          { field: 'series', type: 'nominal', title: 'Leg' },
+          { field: 'v', type: 'quantitative', title: 'Days', format: '.2f' }
+        ]
+      }
+    });
+  }
+
+  D.load('data/d2.json').then(function (json) {
+    data = json;
+    D.fillSelect(els.month, data.dims.months, D.monthLabel);
+    D.fillSelect(els.seller, data.dims.sellerStates);
+    D.fillSelect(els.region, data.dims.regions);
+    ['month', 'seller', 'region'].forEach(function (k) {
+      els[k].addEventListener('change', draw);
+    });
+    document.getElementById('f-reset').addEventListener('click', function () {
+      ['month', 'seller', 'region'].forEach(function (k) {
+        var o = els[k].options;
+        for (var i = 0; i < o.length; i++) o[i].selected = false;
+      });
+      draw();
+    });
+
+    // ---- static pipeline tables ----
+    table('t-routes', [
+      { key: 'excess_rank', label: 'Rank', num: true },
+      { key: 'route', label: 'Route' },
+      { key: 'orders', label: 'Orders', num: true },
+      { key: 'broken_pct', label: 'Broken %', num: true },
+      { key: 'margin_pts', label: 'Margin', num: true },
+      { key: 'excess_broken', label: 'Excess broken', num: true },
+      { key: 'fix_type', label: 'Fix type' },
+      { key: 'first_step', label: 'First step' }
+    ], data.routes.slice(0, 25), {
+      orders: numCell, excess_rank: numCell, excess_broken: numCell,
+      broken_pct: function (v) { return isFinite(Number(v)) ? Number(v).toFixed(1) + '%' : 'n/a'; },
+      margin_pts: function (v) { return isFinite(Number(v)) ? '&plusmn;' + Number(v).toFixed(1) : 'n/a'; }
+    });
+
+    table('t-checks', [
+      { key: 'check_no', label: '#', num: true },
+      { key: 'check_name', label: 'Check' },
+      { key: 'result', label: 'Result' },
+      { key: 'detail', label: 'Detail' }
+    ], data.checks, {
+      result: function (v) {
+        var pass = String(v).toUpperCase().indexOf('PASS') >= 0;
+        return '<span class="' + (pass ? 'd-pass' : 'd-fail') + '">' + esc(v) + '</span>';
+      }
+    });
+
+    table('t-rules', [
+      { key: 'rule_no', label: '#', num: true },
+      { key: 'action', label: 'Action' },
+      { key: 'row_count', label: 'Rows', num: true },
+      { key: 'table_name', label: 'Table' },
+      { key: 'rule', label: 'Rule' }
+    ], data.rules, { row_count: numCell });
+
+    table('t-fair', [
+      { key: 'region', label: 'Region' },
+      { key: 'judged_orders', label: 'Judged orders', num: true },
+      { key: 'broken_pct', label: 'Broken %', num: true },
+      { key: 'margin_pts', label: 'Margin', num: true }
+    ], data.fairness, {
+      judged_orders: numCell,
+      broken_pct: function (v) { return isFinite(Number(v)) ? Number(v).toFixed(1) + '%' : 'n/a'; },
+      margin_pts: function (v) { return isFinite(Number(v)) ? '&plusmn;' + Number(v).toFixed(1) : 'n/a'; }
+    });
+
+    // ---- quarantine + deliveries charts ----
+    var qKey = Object.keys(data.quarantine[0] || {});
+    var labelKey = qKey.indexOf('table_and_reason') >= 0 ? 'table_and_reason' : qKey[0];
+    var countKey = qKey.indexOf('row_count') >= 0 ? 'row_count' : qKey[1];
+    D.render('c-quar', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: data.quarantine.map(function (r) {
+        return { x: String(r[labelKey]), v: Number(r[countKey]) };
+      }) },
+      height: 300,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true, color: D.PALETTE.alt2 },
+      encoding: {
+        y: { field: 'x', type: 'nominal', title: 'Table and reason', sort: '-x', axis: { labelLimit: 180 } },
+        x: { field: 'v', type: 'quantitative', title: 'Rows set aside' },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Reason' },
+          { field: 'v', type: 'quantitative', title: 'Rows', format: ',' }
+        ]
+      }
+    });
+
+    var dKeys = Object.keys(data.deliveries[0] || {});
+    var mKey = dKeys.indexOf('delivery_month') >= 0 ? 'delivery_month' : dKeys[0];
+    var cKey = dKeys.indexOf('deliveries') >= 0 ? 'deliveries' : dKeys[1];
+    var dv = data.deliveries.map(function (r) {
+      return { iso: String(r[mKey]), x: D.monthLabel(r[mKey]), v: Number(r[cKey]) };
+    }).sort(function (a, b) { return a.iso < b.iso ? -1 : 1; });
+    D.render('c-deliv', {
+      $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+      data: { values: dv }, height: 300,
+      mark: { type: 'bar', cornerRadiusEnd: 2, tooltip: true, color: D.PALETTE.alt1 },
+      encoding: {
+        x: { field: 'x', type: 'nominal', title: 'Delivery month',
+             sort: dv.map(function (d) { return d.x; }), axis: { labelAngle: -45 } },
+        y: { field: 'v', type: 'quantitative', title: 'Deliveries' },
+        tooltip: [
+          { field: 'x', type: 'nominal', title: 'Month' },
+          { field: 'v', type: 'quantitative', title: 'Deliveries', format: ',' }
+        ]
+      }
+    });
+
+    draw();
+  }).catch(function (e) { D.fail(String(e.message || e)); });
+})();
+</script>
+</body>
+</html>
