@@ -393,8 +393,11 @@
       { key: 'detail', label: 'Detail' }
     ], data.checks, {
       result: function (v) {
-        var pass = String(v).toUpperCase().indexOf('PASS') >= 0;
-        return '<span class="' + (pass ? 'd-pass' : 'd-fail') + '">' + esc(v) + '</span>';
+        var t = String(v).toUpperCase();
+        // A check with no stored result yet is pending, not a failure.
+        var cls = t.indexOf('PASS') >= 0 ? 'd-pass'
+                : t.indexOf('FAIL') >= 0 ? 'd-fail' : 'd-pending';
+        return '<span class="' + cls + '">' + esc(v) + '</span>';
       }
     });
 

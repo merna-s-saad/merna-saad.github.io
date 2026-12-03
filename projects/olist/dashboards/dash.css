@@ -143,6 +143,8 @@ table.d-table td.num { text-align: right; font-variant-numeric: tabular-nums; wh
 table.d-table tbody tr:hover { background: var(--brass-subtle); }
 .d-pass { color: #4f8f86; font-weight: 600; }
 .d-fail { color: #c9644f; font-weight: 600; }
+.d-pending { color: var(--text-muted); font-weight: 500; }
+
 
 /* ---------- original screenshots ---------- */
 .d-shots { margin-top: 30px; }
