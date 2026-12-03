@@ -1653,7 +1653,7 @@ function initOlistTheater() {
       note: "The birthday passes without the lamp." },
     { webp: 'olist-beat-00a-hook.webp', mp4: 'olist-beat-00a-hook.mp4', section: 'Cover',
       alt: "A wall of delivery promises across Brazil, one in twelve of them breaking.",
-      note: "Every day, thousands of small Brazilian shops promise their buyers a date. About one in twelve of those promises breaks. This is the story of one of them." },
+      note: "Before any detail, here is how the story ends. How often does Olist break its promise? 8.6% of the time, about 1 order in 12. Where? Mostly on one route, São Paulo to Rio, which is Ana's route in our example. What to fix first? Three actions, one for each team. Everything after this panel only explains how we got these answers and why you can trust them." },
     { webp: 'olist-beat-01-arrives-friday.webp', mp4: 'olist-beat-01-arrives-friday.mp4', section: 'Cover',
       note: "Every order on Olist comes with a date. This is a story about that date, and what happens when it slips." },
     { webp: 'olist-beat-00b-what-is-olist.webp', mp4: 'olist-beat-00b-what-is-olist.mp4', section: 'Once upon a time',
