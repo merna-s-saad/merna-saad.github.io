@@ -1117,9 +1117,12 @@ html-math-method: mathjax
     return src ? src.textContent : (el.getAttribute('title') || '');
   }
 
+  var current = null;
+
   function show(el) {
     var text = sentenceFor(el);
     if (!text) return;
+    current = el;
     tip.textContent = text;
     tip.hidden = false;
     var narrow = window.matchMedia('(max-width: 900px)').matches;
@@ -1130,7 +1133,8 @@ html-math-method: mathjax
     if (narrow) {
       // under the sticky strip, clamped to the screen
       left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - t.width - 8));
-      top = hub.getBoundingClientRect().bottom + 8;
+      top = Math.min(hub.getBoundingClientRect().bottom + 8,
+                     Math.max(8, window.innerHeight - t.height - 8));
     } else {
       left = r.right + 10;
       if (left + t.width > window.innerWidth - 8) left = Math.max(8, r.left - t.width - 10);
@@ -1141,17 +1145,24 @@ html-math-method: mathjax
     tip.style.top = Math.round(top) + 'px';
   }
 
-  function hide() { tip.hidden = true; }
+  function hide() { tip.hidden = true; current = null; }
 
   function itemFrom(e) {
     return e.target && e.target.closest ? e.target.closest('.oh-item') : null;
+  }
+  // Focusing an item scrolls the phone strip sideways, so scrolling must move
+  // the bubble with its item rather than dismiss it.
+  function follow() {
+    if (!current) return;
+    if (document.activeElement === current || current.matches(':hover')) show(current);
+    else hide();
   }
   hub.addEventListener('mouseover', function (e) { var i = itemFrom(e); if (i) show(i); });
   hub.addEventListener('mouseout', function (e) { if (itemFrom(e)) hide(); });
   hub.addEventListener('focusin', function (e) { var i = itemFrom(e); if (i) show(i); });
   hub.addEventListener('focusout', hide);
-  window.addEventListener('resize', hide);
-  window.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', follow);
+  window.addEventListener('scroll', follow, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 })();
 </script>
